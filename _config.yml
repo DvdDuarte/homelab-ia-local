@@ -1,0 +1,11 @@
+title: Homelab IA local
+description: Proxmox + RTX 3060 — ComfyUI e LLM de programação locais, sem censura, com GPU passthrough
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+lang: pt-PT
+search_enabled: true
+color_scheme: dark
+aux_links:
+  "Repositório": "https://github.com/DvdDuarte/homelab-ia-local"
+footer_content: "Manual mantido para uso pessoal. Os modelos sem censura são para uso responsável entre adultos."
