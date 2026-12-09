@@ -1,0 +1,106 @@
+---
+title: 8. Criar uma LoRA com a tua cara
+nav_order: 9
+---
+
+# 8. Criar uma LoRA com a tua cara
+
+Uma **LoRA** é um pequeno ficheiro (~80 MB) que ensina ao Z-Image Turbo como é uma pessoa. Depois de treinada, escreves a **palavra-gatilho** no prompt e o modelo gera essa pessoa em qualquer cena. A mesma LoRA funciona no workflow normal e no NSFW.
+
+> Usa isto só com fotos **tuas** (ou de adultos que te deram autorização explícita). Treinar e gerar imagens íntimas de outra pessoa sem consentimento é ilegal em Portugal e na maioria dos países.
+
+| | |
+|---|---|
+| Ferramenta | [ai-toolkit](https://github.com/ostris/ai-toolkit) (Ostris), com o *training adapter* para o Z-Image Turbo |
+| Onde corre | VM 100 (comfyui), com a GPU (`gpu-switch comfyui`) |
+| Tempo | ~1,5 a 2,5 h para 2500 passos na RTX 3060 |
+| Resultado | `~/ComfyUI/models/loras/<nome>.safetensors` |
+
+## 8.1 Preparar as fotos (a parte mais importante)
+
+A qualidade da LoRA depende quase só das fotos. Junta **25 a 40 fotos** tuas:
+
+- **Variedade:** grandes planos da cara (metade), meio corpo e corpo inteiro; ângulos de frente, perfil e 3/4; luz de dia, interior e noite; expressões e roupas diferentes; fundos diferentes.
+- **Qualidade:** nítidas, bem iluminadas, pelo menos 1024 px no lado menor. Nada de filtros, óculos de sol ou cara tapada.
+- **Só tu** na foto (corta as outras pessoas).
+- Para resultados NSFW mais fiéis ao teu corpo, podes incluir algumas fotos tuas em tronco nu ou de roupa interior. Não é obrigatório: o modelo NSFW já sabe desenhar corpos, e a LoRA ensina sobretudo a cara.
+
+### Legendas
+
+Cada foto pode ter um ficheiro `.txt` com o mesmo nome (`foto01.jpg` → `foto01.txt`). A legenda deve começar pela palavra-gatilho e descrever **o que muda** de foto para foto (roupa, sítio, pose), e não a tua cara:
+
+```text
+photo of sl3iman, wearing a black hoodie, sitting in a car, looking at the camera
+```
+
+Se não escreveres legendas, o script cria `photo of <gatilho>` em cada uma. Funciona, mas as legendas descritivas dão uma LoRA mais flexível.
+
+**Palavra-gatilho:** uma palavra inventada que não exista, por exemplo `sl3iman`. Não uses o teu nome real nem palavras comuns como `man`.
+
+## 8.2 Instalar o ai-toolkit (uma vez)
+
+Na VM do ComfyUI:
+
+```bash
+cd ~
+git clone https://github.com/ostris/ai-toolkit.git
+# o ai-toolkit quer Python 3.12; o uv descarrega-o sem mexer no Python do sistema
+python3 -m venv ~/.uv-venv && ~/.uv-venv/bin/pip install uv
+cd ~/ai-toolkit
+PATH=$HOME/.uv-venv/bin:$PATH python3 -m manager install
+```
+
+O `manager install` deteta a GPU, cria o ambiente Python com o PyTorch certo e instala tudo dentro de `~/ai-toolkit` (demora 10 a 15 min).
+
+Copia a ferramenta deste repositório para a VM:
+
+```bash
+mkdir -p ~/bin ~/lora
+cp ferramentas/lora/treinar-lora ferramentas/lora/zimage-lora.template.yaml ~/bin/
+chmod +x ~/bin/treinar-lora
+```
+
+## 8.3 Enviar as fotos para a VM
+
+Do PC (PowerShell), com as fotos numa pasta `fotos`:
+
+```powershell
+ssh comfyui mkdir -p lora/eu/fotos
+scp .\fotos\* comfyui:lora/eu/fotos/
+```
+
+## 8.4 Treinar
+
+```bash
+gpu-switch comfyui          # no host, se a GPU estiver no LLM
+ssh comfyui
+treinar-lora eu sl3iman     # nome da LoRA, palavra-gatilho, [passos=2500]
+```
+
+O script:
+1. confirma que há fotos suficientes e cria as legendas que faltam;
+2. **pára o ComfyUI** para a GPU ficar livre;
+3. treina (na primeira vez descarrega o Z-Image Turbo em formato *diffusers* e o *training adapter*, ~20 GB);
+4. copia a LoRA final para `~/ComfyUI/models/loras/eu.safetensors` e volta a ligar o ComfyUI.
+
+Se a ligação SSH cair o treino pára, por isso corre-o dentro de `tmux` (`tmux new -s lora`, e mais tarde `tmux attach -t lora`).
+
+A cada 500 passos o ai-toolkit grava um *checkpoint* e gera 3 imagens de teste em `~/lora/output/eu/samples`. Compara-as: se aos 2000 passos já estás parecido e aos 2500 as imagens ficam "plastificadas" ou sempre com a mesma pose, usa o *checkpoint* anterior (copia-o para `models/loras`).
+
+## 8.5 Usar no ComfyUI
+
+1. Abre o workflow **Z-Image Turbo** ou **Z-Image Turbo NSFW**.
+2. Clica duas vezes no fundo, procura **LoraLoaderModelOnly** e liga-o entre o carregador do modelo e o **ModelSamplingAuraFlow** (ou o KSampler).
+3. Escolhe `eu.safetensors` com força **0,8 a 1,0**.
+4. Usa a palavra-gatilho no prompt: `photo of sl3iman, ...`.
+
+Com o modelo NSFW, se a cara ficar menos parecida, sobe a força da LoRA para 1,1 ou 1,2.
+
+## 8.6 Problemas comuns
+
+| Sintoma | Solução |
+|---------|---------|
+| `CUDA out of memory` | Confirma que o ComfyUI parou (`systemctl status comfyui`). Baixa as resoluções do dataset para `[512, 768]`. |
+| Não se parece contigo | Mais fotos de cara, legendas melhores, ou mais passos (3000). |
+| Fica sempre com a mesma roupa ou fundo | As fotos são muito parecidas entre si. Varia mais e descreve a roupa nas legendas. |
+| Imagens "queimadas" ou com artefactos | Treino a mais: usa um *checkpoint* anterior ou baixa a força da LoRA. |

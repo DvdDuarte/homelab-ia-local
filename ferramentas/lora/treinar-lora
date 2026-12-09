@@ -1,0 +1,31 @@
+#!/bin/bash
+# Treina uma LoRA de pessoa para o Z-Image Turbo com o ai-toolkit (corre na VM do ComfyUI).
+# Uso: treinar-lora <nome> <palavra-gatilho> [passos]
+#   fotos em ~/lora/<nome>/fotos  (jpg/png, cada uma com um .txt opcional com a legenda)
+set -e
+NOME="$1"; GATILHO="$2"; PASSOS="${3:-2500}"
+[ -z "$NOME" ] || [ -z "$GATILHO" ] && { echo "Uso: treinar-lora <nome> <palavra-gatilho> [passos]"; exit 1; }
+AITK="$HOME/ai-toolkit"; BASE="$HOME/lora/$NOME"; FOTOS="$BASE/fotos"
+[ -d "$FOTOS" ] || { echo "Põe as fotos em $FOTOS"; exit 1; }
+N=$(find "$FOTOS" -maxdepth 1 -iregex '.*\.\(jpg\|jpeg\|png\|webp\)' | wc -l)
+[ "$N" -ge 10 ] || { echo "Só encontrei $N fotos. Usa pelo menos 15 (ideal 25 a 40)."; exit 1; }
+echo ">> $N fotos, gatilho '$GATILHO', $PASSOS passos"
+# legenda por defeito para fotos sem .txt
+for f in "$FOTOS"/*; do
+  case "${f,,}" in *.jpg|*.jpeg|*.png|*.webp) t="${f%.*}.txt"; [ -f "$t" ] || echo "photo of $GATILHO" > "$t" ;; esac
+done
+CFG="$BASE/config.yaml"
+sed -e "s|__NOME__|$NOME|g; s|__GATILHO__|$GATILHO|g; s|__PASTA__|$FOTOS|g; s|__PASSOS__|$PASSOS|g" \
+  "$(dirname "$(readlink -f "$0")")/zimage-lora.template.yaml" > "$CFG"
+echo ">> A parar o ComfyUI para libertar a GPU"
+sudo systemctl stop comfyui
+trap 'echo ">> A voltar a ligar o ComfyUI"; sudo systemctl start comfyui' EXIT
+cd "$AITK"
+PY="$AITK/venv/bin/python"; [ -x "$PY" ] || PY="$AITK/.venv/bin/python"
+"$PY" run.py "$CFG"
+OUT="$HOME/lora/output/$NOME"
+FINAL=$(ls -t "$OUT"/*.safetensors | head -1)
+mkdir -p "$HOME/ComfyUI/models/loras"
+cp "$FINAL" "$HOME/ComfyUI/models/loras/$NOME.safetensors"
+echo ">> Feito: $HOME/ComfyUI/models/loras/$NOME.safetensors"
+echo "   Amostras do treino em $OUT/samples (compara os passos e escolhe a melhor)"

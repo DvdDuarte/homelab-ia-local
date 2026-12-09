@@ -1,0 +1,63 @@
+# Modelo de configuração do ai-toolkit para uma LoRA de pessoa no Z-Image Turbo, numa GPU de 12 GB.
+# O script treinar-lora substitui __NOME__, __GATILHO__, __PASTA__ e __PASSOS__.
+job: extension
+config:
+  name: __NOME__
+  process:
+    - type: diffusion_trainer
+      training_folder: /home/sleiman/lora/output
+      device: cuda
+      trigger_word: __GATILHO__
+      network:
+        type: lora
+        linear: 16
+        linear_alpha: 16
+      save:
+        dtype: bf16
+        save_every: 500
+        max_step_saves_to_keep: 6
+      datasets:
+        - folder_path: __PASTA__
+          caption_ext: txt
+          default_caption: "photo of __GATILHO__"
+          caption_dropout_rate: 0.05
+          cache_latents_to_disk: true
+          resolution: [512, 768, 1024]
+      train:
+        batch_size: 1
+        steps: __PASSOS__
+        gradient_accumulation: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: flowmatch
+        timestep_type: weighted
+        optimizer: adamw8bit
+        lr: 0.0001
+        optimizer_params:
+          weight_decay: 0.0001
+        dtype: bf16
+        cache_text_embeddings: true
+        unload_text_encoder: false
+      model:
+        arch: zimage
+        name_or_path: Tongyi-MAI/Z-Image-Turbo
+        assistant_lora_path: ostris/zimage_turbo_training_adapter/zimage_turbo_training_adapter_v2.safetensors
+        quantize: true
+        qtype: qfloat8
+        quantize_te: true
+        qtype_te: qfloat8
+        low_vram: true
+      sample:
+        sampler: flowmatch
+        sample_every: 500
+        width: 832
+        height: 1216
+        guidance_scale: 1
+        sample_steps: 9
+        seed: 42
+        walk_seed: true
+        prompts:
+          - "photo of __GATILHO__, close-up portrait, natural light"
+          - "photo of __GATILHO__ wearing a suit, standing in a city street"
+          - "photo of __GATILHO__ at the beach, full body"
