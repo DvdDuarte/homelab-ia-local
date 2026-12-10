@@ -22,7 +22,7 @@ config:
           default_caption: "photo of __GATILHO__"
           caption_dropout_rate: 0.05
           cache_latents_to_disk: true
-          resolution: [512, 768, 1024]
+          resolution: [512, 768]
       train:
         batch_size: 1
         steps: __PASSOS__
@@ -39,6 +39,7 @@ config:
         dtype: bf16
         cache_text_embeddings: true
         unload_text_encoder: false
+        skip_first_sample: true
       model:
         arch: zimage
         name_or_path: Tongyi-MAI/Z-Image-Turbo
@@ -48,6 +49,9 @@ config:
         quantize_te: true
         qtype_te: qfloat8
         low_vram: true
+        layer_offloading: true
+        layer_offloading_transformer_percent: 0.0
+        layer_offloading_text_encoder_percent: 1.0
       sample:
         sampler: flowmatch
         sample_every: 500

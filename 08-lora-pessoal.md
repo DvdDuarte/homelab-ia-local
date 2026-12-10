@@ -13,7 +13,8 @@ Uma **LoRA** é um pequeno ficheiro (~80 MB) que ensina ao Z-Image Turbo como é
 |---|---|
 | Ferramenta | [ai-toolkit](https://github.com/ostris/ai-toolkit) (Ostris), com o *training adapter* para o Z-Image Turbo |
 | Onde corre | VM 100 (comfyui), com a GPU (`gpu-switch comfyui`) |
-| Tempo | ~1,5 a 2,5 h para 2500 passos na RTX 3060 |
+| Tempo | ~3 h 15 min para 2500 passos na RTX 3060 (4,6 s por passo, medido) |
+| Memória | ~8 GB de VRAM a 512/768 px (o codificador de texto fica na RAM) |
 | Resultado | `~/ComfyUI/models/loras/<nome>.safetensors` |
 
 ## 8.1 Preparar as fotos (a parte mais importante)
@@ -60,7 +61,7 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
 ```
 
-Descarrega o modelo base antes do primeiro treino (~32 GB). O downloader por defeito (Xet) é muito lento e gasta muita RAM nesta ligação, por isso desliga-o:
+Descarrega o modelo base antes do primeiro treino (~33 GB). O downloader por defeito (Xet) é muito lento e gasta muita RAM nesta ligação, por isso desliga-o:
 
 ```bash
 HF_HUB_DISABLE_XET=1 ~/ai-toolkit/.venv/bin/hf download Tongyi-MAI/Z-Image-Turbo --max-workers 4
@@ -73,6 +74,27 @@ mkdir -p ~/bin ~/lora
 cp ferramentas/lora/treinar-lora ferramentas/lora/zimage-lora.template.yaml ~/bin/
 chmod +x ~/bin/treinar-lora
 ```
+
+### Ajuste obrigatório para GPUs de 12 GB
+
+Ao preparar as legendas, o ai-toolkit codifica 16 de uma vez, e isso esgota os 12 GB da 3060. Muda para uma de cada vez:
+
+```bash
+sed -i "s/^TEXT_EMBED_CACHE_BATCH = 16 /TEXT_EMBED_CACHE_BATCH = 1 /" ~/ai-toolkit/toolkit/dataloader_mixins.py
+```
+
+Como alteraste um ficheiro do ai-toolkit, o `manager update` deixa de o atualizar sozinho. Para atualizar, desfaz esta alteração com `git -C ~/ai-toolkit checkout toolkit/dataloader_mixins.py`, corre o update e volta a aplicá-la.
+
+O modelo de configuração (`zimage-lora.template.yaml`) já traz o resto do que é preciso para caber em 12 GB:
+
+| Opção | Valor | Porquê |
+|-------|-------|--------|
+| `quantize` / `quantize_te` | `qfloat8` | Modelo e codificador de texto em 8 bits |
+| `layer_offloading_text_encoder_percent` | `1.0` | O codificador de texto (4B) fica todo na RAM |
+| `layer_offloading_transformer_percent` | `0.0` | O modelo de imagem fica todo na GPU (mais rápido) |
+| `resolution` | `[512, 768]` | A 1024 px não cabe em 12 GB |
+| `cache_text_embeddings` | `true` | As legendas são codificadas uma vez e guardadas em disco |
+| `skip_first_sample` | `true` | Não gera amostras antes de começar |
 
 ## 8.3 Enviar as fotos para a VM
 
@@ -94,7 +116,7 @@ treinar-lora eu sl3iman     # nome da LoRA, palavra-gatilho, [passos=2500]
 O script:
 1. confirma que há fotos suficientes e cria as legendas que faltam;
 2. **pára o ComfyUI** para a GPU ficar livre;
-3. treina (na primeira vez descarrega o Z-Image Turbo em formato *diffusers* e o *training adapter*, ~20 GB);
+3. treina (cerca de 5 min a carregar e quantizar o modelo, depois ~4,6 s por passo);
 4. copia a LoRA final para `~/ComfyUI/models/loras/eu.safetensors` e volta a ligar o ComfyUI.
 
 Se a ligação SSH cair o treino pára, por isso corre-o dentro de `tmux` (`tmux new -s lora`, e mais tarde `tmux attach -t lora`).
@@ -102,6 +124,17 @@ Se a ligação SSH cair o treino pára, por isso corre-o dentro de `tmux` (`tmux
 A cada 500 passos o ai-toolkit grava um *checkpoint* e gera 3 imagens de teste em `~/lora/output/eu/samples`. Compara-as: se aos 2000 passos já estás parecido e aos 2500 as imagens ficam "plastificadas" ou sempre com a mesma pose, usa o *checkpoint* anterior (copia-o para `models/loras`).
 
 ## 8.5 Usar no ComfyUI
+
+### Com os workflows prontos
+
+Na pasta `workflows/` deste repositório há dois workflows com a LoRA já ligada:
+
+- `z-image-turbo-lora.api.json`: modelo normal
+- `z-image-turbo-nsfw-lora.api.json`: modelo NSFW
+
+Arrasta o ficheiro para a janela do ComfyUI. Depois, no nó **LoraLoaderModelOnly**, escolhe a tua LoRA e, no prompt, troca `sl3iman` pela tua palavra-gatilho. Testados com uma LoRA de teste: ~60 s no normal e ~80 s no NSFW na primeira imagem (inclui carregar os modelos).
+
+### À mão, nos teus workflows
 
 1. Abre o workflow **Z-Image Turbo** ou **Z-Image Turbo NSFW**.
 2. Clica duas vezes no fundo, procura **LoraLoaderModelOnly** e liga-o entre o carregador do modelo e o **ModelSamplingAuraFlow** (ou o KSampler).
@@ -114,7 +147,9 @@ Com o modelo NSFW, se a cara ficar menos parecida, sobe a força da LoRA para 1,
 
 | Sintoma | Solução |
 |---------|---------|
-| `CUDA out of memory` | Confirma que o ComfyUI parou (`systemctl status comfyui`). Baixa as resoluções do dataset para `[512, 768]`. |
+| `CUDA out of memory` | Confirma que o ComfyUI parou (`systemctl status comfyui`), que aplicaste o ajuste de 8.2 e que usas o modelo de configuração deste repositório. |
+| `Killed` (código 137) | Falta swap na VM (ver 8.2). |
+| `Couldn't swap QLinear.weight` | Não uses `unload_text_encoder: true` com o modelo quantizado: usa `layer_offloading` como no modelo de configuração. |
 | Não se parece contigo | Mais fotos de cara, legendas melhores, ou mais passos (3000). |
 | Fica sempre com a mesma roupa ou fundo | As fotos são muito parecidas entre si. Varia mais e descreve a roupa nas legendas. |
 | Imagens "queimadas" ou com artefactos | Treino a mais: usa um *checkpoint* anterior ou baixa a força da LoRA. |
