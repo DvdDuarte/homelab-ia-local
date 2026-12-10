@@ -175,3 +175,36 @@ mkdir -p /var/lib/vz/template/cloud
 curl -Lo /var/lib/vz/template/cloud/ubuntu-26.04-cloudimg.img \
   https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img
 ```
+
+### Voltar a pedir IP se o Wi-Fi arrancar sem ele
+
+Às vezes o pedido de DHCP sai antes de o `wpa_supplicant` acabar de se ligar à rede, e o host arranca sem IPv4 (fica inacessível). Este serviço verifica durante 2,5 min e, se faltar o IP, volta a pedi-lo:
+
+```bash
+cat > /usr/local/bin/wifi-dhcp-retry <<'SCRIPT'
+#!/bin/bash
+IF=<wlan>
+for i in $(seq 1 30); do
+  ip -4 addr show dev $IF | grep -q "inet " && exit 0
+  iw dev $IF link | grep -q Connected && dhclient -1 $IF && exit 0
+  sleep 5
+done
+exit 1
+SCRIPT
+chmod +x /usr/local/bin/wifi-dhcp-retry
+
+cat > /etc/systemd/system/wifi-dhcp-retry.service <<'UNIT'
+[Unit]
+Description=Voltar a pedir IP por DHCP no Wi-Fi se o arranque falhar
+After=networking.service wpa_supplicant@<wlan>.service
+Wants=wpa_supplicant@<wlan>.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wifi-dhcp-retry
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload && systemctl enable --now wifi-dhcp-retry
+```

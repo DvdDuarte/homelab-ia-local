@@ -52,6 +52,20 @@ PATH=$HOME/.uv-venv/bin:$PATH python3 -m manager install
 
 O `manager install` deteta a GPU, cria o ambiente Python com o PyTorch certo e instala tudo dentro de `~/ai-toolkit` (demora 10 a 15 min).
 
+A VM tem 20 GB de RAM e o ai-toolkit precisa de mais enquanto carrega e quantiza o modelo. Sem swap o processo é morto pelo kernel (`Killed`, código 137). Cria 16 GB de swap:
+
+```bash
+sudo fallocate -l 16G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
+```
+
+Descarrega o modelo base antes do primeiro treino (~32 GB). O downloader por defeito (Xet) é muito lento e gasta muita RAM nesta ligação, por isso desliga-o:
+
+```bash
+HF_HUB_DISABLE_XET=1 ~/ai-toolkit/.venv/bin/hf download Tongyi-MAI/Z-Image-Turbo --max-workers 4
+```
+
 Copia a ferramenta deste repositório para a VM:
 
 ```bash

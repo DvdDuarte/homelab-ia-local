@@ -16,6 +16,7 @@ Problemas reais encontrados ao montar este homelab, com a respetiva correção.
 | GPU sem `Kernel driver in use: vfio-pci` | Sem IOMMU ativo, ou módulos vfio fora do initramfs | Ver [capítulo 2.3](02-proxmox-host.md) |
 | Wi-Fi USB não liga (fica em AUTHENTICATING) | O RTL8812AU com `rtw88` falha a autenticar a 5 GHz | `freq_list` só com canais de 2,4 GHz |
 | Wi-Fi ligado mas sem rota por defeito | `ifreload` apagou a rota antiga e o dhclient não a repôs | `ifdown <wlan>; ifup <wlan>` |
+| Depois de reiniciar, o host não aparece na rede (Wi-Fi só com IPv6) | O DHCP foi pedido antes de o Wi-Fi acabar de associar | `dhclient -v <wlan>` na consola; para resolver de vez, usa o serviço `wifi-dhcp-retry` (capítulo 2) |
 | Ficheiros do `aria2c` com nomes tipo hash | Redireção do Hugging Face para a CDN | Usar sempre `-o <nome>` |
 | "Host key verification failed" ao entrar numa VM nova | A VM foi recriada com o mesmo IP | `ssh-keygen -R <ip>` |
 | `nvidia-smi` sem GPU na VM | Secure Boot ativo ou driver errado | `pre-enrolled-keys=0` no efidisk e driver `*-open` (≥ 595) |

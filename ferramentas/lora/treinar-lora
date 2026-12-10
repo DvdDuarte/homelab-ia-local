@@ -22,7 +22,7 @@ sudo systemctl stop comfyui
 trap 'echo ">> A voltar a ligar o ComfyUI"; sudo systemctl start comfyui' EXIT
 cd "$AITK"
 PY="$AITK/venv/bin/python"; [ -x "$PY" ] || PY="$AITK/.venv/bin/python"
-"$PY" run.py "$CFG"
+HF_HUB_DISABLE_XET=1 "$PY" run.py "$CFG"
 OUT="$HOME/lora/output/$NOME"
 FINAL=$(ls -t "$OUT"/*.safetensors | head -1)
 mkdir -p "$HOME/ComfyUI/models/loras"
