@@ -36,7 +36,7 @@ Escolhidos para este hardware: i5-7500 de 4 *cores*, 32 GB de RAM já bem ocupad
 
 | Serviço | Para quê |
 |---------|----------|
-| **[SearXNG](https://github.com/searxng/searxng)** | Motor de pesquisa privado. Liga-o ao Open WebUI para o Qwen4 pesquisar na web. |
+| **[SearXNG](https://github.com/searxng/searxng)** | Instalado: ver [capítulo 14](14-searxng.html). |
 | **[n8n](https://n8n.io)** | Automatizações com o LLM local: resumir emails, classificar documentos do Paperless, alertas |
 | **[Whisper](https://github.com/ahmetoner/whisper-asr-webservice)** (`faster-whisper`) | Transcrição de áudio para texto, por exemplo para dar legendas ao Bazarr |
 | **[Karakeep](https://karakeep.app)** | Guardar links e artigos, com tags automáticas feitas pelo LLM |

@@ -1,0 +1,21 @@
+use_default_settings: true
+general:
+  instance_name: "Pesquisa Homelab"
+search:
+  safe_search: 0
+  autocomplete: duckduckgo
+  default_lang: "pt-PT"
+  formats:
+    - html
+    - json
+server:
+  secret_key: "<gera com: openssl rand -hex 32>"
+  limiter: false
+  image_proxy: true
+  method: GET
+valkey:
+  url: valkey://searxng-valkey:6379/0
+ui:
+  default_locale: pt
+  theme_args:
+    simple_style: dark

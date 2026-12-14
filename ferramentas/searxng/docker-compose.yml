@@ -1,0 +1,16 @@
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports: ["8888:8080"]
+    environment:
+      - SEARXNG_BASE_URL=http://10.10.20.120:8888/
+    volumes:
+      - ./config:/etc/searxng
+    depends_on: [valkey]
+  valkey:
+    image: docker.io/valkey/valkey:8-alpine
+    container_name: searxng-valkey
+    restart: unless-stopped
+    command: valkey-server --save "" --appendonly no

@@ -29,6 +29,13 @@
         description: OpenAI-compatible, para o VS Code
         siteMonitor: http://10.10.20.102:8080/health
 
+    - Pesquisa (SearXNG):
+        icon: searxng.png
+        href: http://10.10.20.120:8888
+        description: Motor de pesquisa privado (também usado pelo chat)
+        server: local
+        container: searxng
+
 - Media:
     - Jellyfin:
         icon: jellyfin.png
