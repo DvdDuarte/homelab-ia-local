@@ -1,0 +1,48 @@
+/* Fundo: gradiente escuro com brilhos suaves (sem imagens externas) */
+body, #page_wrapper {
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(99,102,241,.28), transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, rgba(236,72,153,.18), transparent 60%),
+    radial-gradient(1000px 800px at 50% 120%, rgba(20,184,166,.20), transparent 60%),
+    #0b1020 !important;
+  background-attachment: fixed !important;
+}
+#page_container { max-width: 1500px; margin: 0 auto; }
+
+/* Cartões: vidro fosco, cantos maiores, realce ao passar o rato */
+.service-card {
+  background: rgba(255,255,255,.045) !important;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px !important;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.service-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(129,140,248,.55);
+  background: rgba(255,255,255,.07) !important;
+}
+.service-name { font-weight: 600; letter-spacing: .2px; }
+.service-description { opacity: .7; }
+
+/* Blocos de números dos widgets */
+.service-block {
+  background: rgba(0,0,0,.25) !important;
+  border-radius: 10px !important;
+}
+
+/* Títulos dos grupos */
+.service-group-name {
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+/* Separadores (tabs) */
+#myTab { border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+#myTab button[aria-selected="true"] { background: rgba(129,140,248,.25) !important; border-radius: 10px; }
+
+/* Cabeçalho */
+#information-widgets { border-radius: 16px; }
+.information-widget-greeting span { font-weight: 800; background: linear-gradient(90deg,#a5b4fc,#f0abfc); -webkit-background-clip: text; color: transparent; }

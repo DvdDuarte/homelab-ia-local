@@ -169,7 +169,7 @@
 
 - IA extra:
     - Vane (pesquisa com IA):
-        icon: perplexica.png
+        icon: mdi-text-search-variant
         href: http://10.10.20.120:3001
         description: Perguntas com resposta e fontes (precisa da VM do LLM)
         server: local

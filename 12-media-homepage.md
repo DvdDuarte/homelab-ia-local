@@ -240,3 +240,9 @@ Entra em `http://10.10.20.120:5055` com a conta do Jellyfin. Outras pessoas com 
 Fluxo completo: pedes um filme no Seerr → o Radarr procura-o nos indexadores do Prowlarr → o qBittorrent descarrega para `/data/torrents/movies` → o Radarr cria um *hardlink* em `/data/media/movies` → o Jellyfin mostra-o → o Bazarr junta as legendas.
 
 > Falta só adicionares **indexadores no Prowlarr**: sem eles, os pedidos ficam à espera.
+
+## Aspeto da homepage
+
+- **Separadores:** *Início* (IA, Media, Sistema), *Downloads* (arr, qBittorrent, Tdarr) e *Extras* (IA extra, Casa, Ferramentas). Definidos com `tab:` em `layout` no `settings.yaml`, com um ícone `mdi-*` por grupo.
+- **Cabeçalho** (`widgets.yaml`): saudação, hora, data, tempo em Lisboa (Open-Meteo, sem chave) e pesquisa pelo SearXNG. A *quicklaunch* (começa a escrever em qualquer sítio da página) também procura serviços e, se não encontrar, pesquisa no SearXNG.
+- **Estilo** (`custom.css`): fundo em gradiente sem imagens externas, cartões de vidro fosco com realce ao passar o rato, e títulos de grupo em maiúsculas. Para voltar ao estilo original, esvazia o `custom.css`.

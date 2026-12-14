@@ -1,30 +1,61 @@
 title: Homelab
+description: Servidor de casa
+favicon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
 language: pt
 theme: dark
 color: slate
-headerStyle: clean
+headerStyle: boxedWidgets
+cardBlur: md
+statusStyle: dot
+hideVersion: true
+useEqualHeights: true
+target: _blank
+fiveColumns: false
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+  provider: custom
+  url: http://10.10.20.120:8888/search?q=
+  target: _blank
+
 layout:
   IA:
+    tab: Início
+    icon: mdi-robot-happy
     style: row
     columns: 4
   Media:
-    style: row
-    columns: 4
-  Downloads:
+    tab: Início
+    icon: mdi-play-circle
     style: row
     columns: 4
   Sistema:
+    tab: Início
+    icon: mdi-server
     style: row
     columns: 4
-  Ferramentas:
+  Downloads:
+    tab: Downloads
+    icon: mdi-download-circle
     style: row
-    columns: 4
-  IA extra:
-    style: row
-    columns: 4
-  Casa:
-    style: row
-    columns: 4
+    columns: 3
   Conversão:
+    tab: Downloads
+    icon: mdi-swap-vertical-circle
     style: row
-    columns: 4
+    columns: 3
+  IA extra:
+    tab: Extras
+    icon: mdi-creation
+    style: row
+    columns: 3
+  Casa:
+    tab: Extras
+    icon: mdi-home-heart
+    style: row
+    columns: 3
+  Ferramentas:
+    tab: Extras
+    icon: mdi-toolbox
+    style: row
+    columns: 3

@@ -1,9 +1,27 @@
-- resources:
-    cpu: true
-    memory: true
-    disk: /
+- greeting:
+    text_size: xl
+    text: Homelab
 - datetime:
-    text_size: md
+    text_size: xl
     format:
-      dateStyle: long
       timeStyle: short
+      hourCycle: h23
+- datetime:
+    text_size: sm
+    format:
+      weekday: long
+      day: numeric
+      month: long
+- openmeteo:
+    label: Lisboa
+    latitude: 38.72
+    longitude: -9.14
+    timezone: Europe/Lisbon
+    units: metric
+    cache: 15
+- search:
+    provider: custom
+    url: http://10.10.20.120:8888/search?q=
+    target: _blank
+    focus: false
+    showSearchSuggestions: false
