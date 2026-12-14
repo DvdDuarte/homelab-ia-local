@@ -53,3 +53,28 @@ Escolhidos para este hardware: i5-7500 de 4 *cores*, 32 GB de RAM já bem ocupad
 2. **Backups** das fotos e dos `/opt/stack/*/config`.
 3. **AdGuard Home + Caddy + Vaultwarden**: nomes, HTTPS e um sítio seguro para todas as passwords.
 4. O resto à medida da vontade.
+
+## Instalados: IT-Tools e CyberChef
+
+| Serviço | Porta | Para quê |
+|---------|-------|----------|
+| **[IT-Tools](https://github.com/CorentinTh/it-tools)** | 8082 | ~80 utilitários: passwords, UUIDs, calculadora de subredes, JSON↔YAML, JWT, hashes, cron, regex, QR codes, datas |
+| **[CyberChef](https://github.com/gchq/CyberChef)** | 8083 | "Receitas" que encadeiam operações (Base64, compressão, cifras, extrair IPs...) para analisar e transformar dados |
+
+Os dois correm só no browser: o que colas não sai da tua rede.
+
+`/opt/stack/tools/docker-compose.yml`:
+
+```yaml
+services:
+  it-tools:
+    image: ghcr.io/corentinth/it-tools:latest
+    container_name: it-tools
+    restart: unless-stopped
+    ports: ["8082:80"]
+  cyberchef:
+    image: ghcr.io/gchq/cyberchef:latest
+    container_name: cyberchef
+    restart: unless-stopped
+    ports: ["8083:8080"]   # a imagem do CyberChef escuta na 8080, não na 80
+```

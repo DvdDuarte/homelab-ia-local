@@ -16,3 +16,6 @@ layout:
   Sistema:
     style: row
     columns: 4
+  Ferramentas:
+    style: row
+    columns: 4

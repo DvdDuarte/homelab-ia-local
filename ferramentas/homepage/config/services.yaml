@@ -134,3 +134,17 @@
         href: http://10.10.20.110:8090
         description: Resumo de notícias local (CT 102)
         siteMonitor: http://10.10.20.110:8090
+
+- Ferramentas:
+    - IT-Tools:
+        icon: it-tools.png
+        href: http://10.10.20.120:8082
+        description: Utilitários de programação e redes
+        server: local
+        container: it-tools
+    - CyberChef:
+        icon: cyberchef.png
+        href: http://10.10.20.120:8083
+        description: Transformar e analisar dados
+        server: local
+        container: cyberchef
