@@ -147,3 +147,8 @@ Já tem monitores HTTP para todos os serviços: homepage, painel da GPU, Jellyfi
 - O **Open WebUI** e o **ComfyUI** aparecem em baixo quando a respetiva VM está desligada. É normal, porque só corre uma de cada vez. Se os avisos incomodarem, pausa esses dois monitores ou tira-lhes a notificação.
 - **Ligar notificações:** *Settings → Notifications → Setup Notification* (por exemplo Telegram: crias um bot com o @BotFather e colas o token e o chat ID). Depois ativa-a em cada monitor, ou marca *Apply on all existing monitors*.
 - Endpoints usados: `/health` no Jellyfin, `/api/server/ping` no Immich, `/ping` no Sonarr, Radarr e Prowlarr, `/healthz` no SearXNG. Os outros usam a página principal.
+
+## 15.6 Na homepage
+
+- **Beszel:** o widget mostra CPU, RAM, disco e **temperatura** do host (`fields: ["cpu", "memory", "disk", "temp"]`).
+- **Uptime Kuma:** o widget lê a página de estado `homelab` (`http://10.10.20.120:3002/status/homelab`), que agrupa os monitores por Media, Downloads, IA, Sistema e Casa. Mostra quantos estão em cima e em baixo, e o uptime.

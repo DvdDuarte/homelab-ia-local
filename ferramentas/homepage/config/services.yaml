@@ -124,12 +124,17 @@
           username: admin@homelab.local
           password: "{{HOMEPAGE_VAR_BESZEL_PW}}"
           systemId: jj7d6yz8kz3nduf
+          fields: ["cpu", "memory", "disk", "temp"]
     - Uptime Kuma:
         icon: uptime-kuma.png
         href: http://10.10.20.120:3002
         description: Avisa quando um serviço vai abaixo
         server: local
         container: uptime-kuma
+        widget:
+          type: uptimekuma
+          url: http://10.10.20.120:3002
+          slug: homelab
     - Scrutiny:
         icon: scrutiny.png
         href: http://10.10.20.120:8081
