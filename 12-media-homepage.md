@@ -246,3 +246,27 @@ Fluxo completo: pedes um filme no Seerr → o Radarr procura-o nos indexadores d
 - **Separadores:** *Início* (IA, Media, Sistema), *Downloads* (arr, qBittorrent, Tdarr) e *Extras* (IA extra, Casa, Ferramentas). Definidos com `tab:` em `layout` no `settings.yaml`, com um ícone `mdi-*` por grupo.
 - **Cabeçalho** (`widgets.yaml`): CPU, RAM, disco do sistema e do pool `/data` (montado só de leitura na homepage), temperatura e uptime; hora, data, tempo em Braga (Open-Meteo, sem chave) e pesquisa pelo SearXNG. A *quicklaunch* (começa a escrever em qualquer sítio da página) também procura serviços e, se não encontrar, pesquisa no SearXNG.
 - **Estilo** (`custom.css`): cores sólidas e neutras, cartões com borda fina, uma só cor de destaque e separadores sublinhados. Sem gradientes, sombras nem desfoque. As cores estão em variáveis no topo do ficheiro (`--bg`, `--card`, `--accent`...). Para voltar ao estilo original, esvazia o `custom.css`.
+
+## Aceder do telemóvel Android (atalho com túnel)
+
+O telemóvel, tal como o PC, não sabe chegar à rede `10.10.20.x`. Há duas soluções:
+
+- **Rota estática no router** (`10.10.20.0/24` via `192.168.1.245`): resolve para todos os aparelhos da casa e dispensa túneis.
+- **Atalho com túnel SSH no Termux**, igual ao do PC:
+
+1. Instala o **Termux** e o **Termux:Widget** a partir do **F-Droid** (as versões da Play Store estão desatualizadas). Opcionalmente instala também o **Termux:API**, que mostra os avisos.
+2. No Termux, corre:
+   ```bash
+   pkg install -y openssh termux-api
+   mkdir -p ~/.shortcuts ~/.ssh
+   for f in Homelab Homelab-fechar; do
+     curl -fsSL https://raw.githubusercontent.com/DvdDuarte/homelab-ia-local/main/ferramentas/android/$f.sh -o ~/.shortcuts/$f
+     chmod +x ~/.shortcuts/$f
+   done
+   ssh-keygen -t ed25519 -f ~/.ssh/homelab_android -N "" -C android
+   cat ~/.ssh/homelab_android.pub
+   ```
+3. Junta a chave pública que aparece ao `/root/.ssh/authorized_keys` do host Proxmox.
+4. No ecrã inicial: toque longo → *Widgets* → **Termux:Widget** → escolhe **Homelab**.
+
+Ao tocar em **Homelab**, abre os túneis e a página `http://localhost:8099/links`, com todos os serviços em `localhost:<porta>`. **Homelab-fechar** fecha os túneis. Só funciona no Wi-Fi de casa: fora de casa precisas de uma VPN (Tailscale ou WireGuard) até ao servidor.

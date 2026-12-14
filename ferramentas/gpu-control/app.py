@@ -123,6 +123,20 @@ document.addEventListener('click',async e=>{const t=e.target.dataset&&e.target.d
 upd();setInterval(upd,3000);
 </script>"""
 
+# Página de links para quem entra por túnel SSH (telemóvel ou PC fora da rede 10.10.20.x):
+# cada serviço fica em localhost:<porta> do próprio aparelho.
+TUNNEL_LINKS = [(3000, "Homepage"), (8099, "Trocar GPU"), (8188, "ComfyUI"), (3010, "Chat (Open WebUI)"),
+                (8096, "Jellyfin"), (2283, "Immich"), (5055, "Seerr"), (3001, "Vane (pesquisa IA)"),
+                (8000, "SillyTavern"), (3002, "Uptime Kuma")]
+LINKS_PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Homelab (t&uacute;nel)</title>
+<style>body{margin:0;background:#0e0f11;color:#e4e4e7;font:16px/1.4 ui-sans-serif,system-ui,sans-serif;padding:24px;max-width:560px;margin:auto}
+h1{font-size:18px;font-weight:600;margin:8px 0 16px}
+a{display:flex;justify-content:space-between;align-items:center;background:#16181b;border:1px solid #24272c;border-radius:8px;padding:14px 16px;margin:8px 0;color:#e4e4e7;text-decoration:none}
+a:hover{border-color:#3a3f46}small{color:#8b9099;font-size:12px}</style>
+<h1>Homelab</h1>%s""" % "".join(
+    "<a href='http://localhost:%d'>%s<small>localhost:%d</small></a>" % (p, n, p) for p, n in TUNNEL_LINKS)
+
 class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json"):
         b = body.encode(); self.send_response(code)
@@ -132,6 +146,8 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/api/status"):
             try: self.send(200, json.dumps(state()))
             except Exception as e: self.send(502, json.dumps({"gpu": "erro", "busy": str(e)}))
+        elif self.path.startswith("/links"):
+            self.send(200, LINKS_PAGE, "text/html")
         else: self.send(200, PAGE.replace("{comfyui}", LINKS["comfyui"]).replace("{llm}", LINKS["llm"]), "text/html")
     def do_POST(self):
         t = self.path.rsplit("/", 1)[-1]
