@@ -111,6 +111,8 @@ zpool status tank                       # acompanha o resilver
 
 ## 11.6 Snapshots e backups
 
+> Os backups automáticos das VMs e contentores estão no [capítulo 17](17-backups-pbs.html).
+
 Snapshots automáticos (horários, diários e mensais) com o `zfs-auto-snapshot`:
 
 ```bash

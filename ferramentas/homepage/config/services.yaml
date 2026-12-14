@@ -144,6 +144,11 @@
         widget:
           type: scrutiny
           url: http://10.10.20.120:8081
+    - Proxmox Backup Server:
+        icon: proxmox.png
+        href: https://10.10.20.130:8007
+        description: Backups diários das VMs e contentores (02:30)
+        siteMonitor: https://10.10.20.130:8007
     - Proxmox:
         icon: proxmox.png
         href: https://10.10.20.100:8006

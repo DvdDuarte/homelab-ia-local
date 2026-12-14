@@ -61,5 +61,6 @@ Os IPs são exemplos de uma rede privada. Adapta-os à tua.
 14. [SearXNG: pesquisa privada](14-searxng.md)
 15. [Monitorização: Beszel e Scrutiny](15-monitorizacao.md)
 16. [Vane, SillyTavern, voz, HomeBox, LubeLogger e Tdarr](16-servicos-extra.md)
+17. [Backups: Proxmox Backup Server](17-backups-pbs.md)
 
 > **Nota sobre conteúdo sem censura:** os modelos "abliterated/heretic" e NSFW respondem e geram sem filtros. Usa-os só com conteúdo legal, de adultos que consentem. Nunca com menores e nunca com imagens de pessoas reais sem o seu consentimento.
