@@ -225,3 +225,18 @@ docker image prune -f
 
 - **Jellyfin 12 + Homepage 2.10:** o widget do Homepage ainda chama `/emby/...`, caminho que o Jellyfin 12 já não aceita (dá *Unexpected end of JSON input*). Um nginx minúsculo (`jf-compat`, no compose da homepage) traduz `/emby/x` para `/x`, e o widget aponta para `url: http://jf-compat`. Configuração em [`ferramentas/homepage/jf-compat/default.conf`](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/homepage/jf-compat/default.conf). Quando o Homepage corrigir isto, volta a pôr `url: http://10.10.20.120:8096` e apaga o `jf-compat`.
 - **Beszel:** o widget entra como **superuser** (coleção `_superusers`), não como utilizador normal. Cria um com `docker exec beszel /beszel superuser upsert <email> <password> --dir /beszel_data` e, em `systemId`, usa o **ID** do sistema (vê-o no URL do sistema no Beszel), não o nome.
+
+## Seerr (já configurado)
+
+O assistente inicial foi feito por API, com a conta de administrador do Jellyfin:
+
+1. `POST /api/v1/auth/jellyfin` com o utilizador do Jellyfin, `hostname: jellyfin`, `port: 8096` e `serverType: 2`.
+2. `POST /api/v1/settings/jellyfin/library/sync` e depois ativar **Filmes** e **Séries** (`PUT /settings/jellyfin/library/<id>` com `{"enabled":true}`).
+3. Sonarr (`sonarr:8989`, `/data/media/tv`) e Radarr (`radarr:7878`, `/data/media/movies`), ambos com o perfil **HD-1080p** e marcados como servidor por defeito.
+4. `POST /api/v1/settings/initialize`. Idioma `pt` e região `PT` para o "Descobrir".
+
+Entra em `http://10.10.20.120:5055` com a conta do Jellyfin. Outras pessoas com conta no Jellyfin podem entrar também. Em *Users → Import Jellyfin Users* dás-lhes permissão para pedir.
+
+Fluxo completo: pedes um filme no Seerr → o Radarr procura-o nos indexadores do Prowlarr → o qBittorrent descarrega para `/data/torrents/movies` → o Radarr cria um *hardlink* em `/data/media/movies` → o Jellyfin mostra-o → o Bazarr junta as legendas.
+
+> Falta só adicionares **indexadores no Prowlarr**: sem eles, os pedidos ficam à espera.

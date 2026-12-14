@@ -125,3 +125,25 @@ systemctl start scrutiny-collector     # primeira recolha já
 - Os atributos que mais contam num HDD: **Reallocated Sectors (5)**, **Current Pending Sectors (197)** e **Offline Uncorrectable (198)**. Se algum começar a subir, compra um disco de substituição: com RAIDZ2 tens margem, mas não é infinita.
 - Em **Settings** podes mudar a origem dos limites para "Scrutiny" (mais sensível, baseada nas estatísticas da Backblaze) e ligar notificações.
 - Os discos deste servidor têm 20 000 a 68 000 horas: **vê o Scrutiny uma vez por mês**.
+
+## 15.5 Uptime Kuma: avisos quando algo vai abaixo
+
+O [Uptime Kuma](https://github.com/louislam/uptime-kuma) verifica cada serviço a cada 60 segundos e avisa (Telegram, Discord, email, ntfy...) quando um deixa de responder. Tem também páginas de estado públicas.
+
+Está no mesmo compose (`/opt/stack/monitor`), na porta **3002**:
+
+```yaml
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports: ["3002:3001"]
+    volumes:
+      - ./uptime-kuma:/app/data
+```
+
+Já tem monitores HTTP para todos os serviços: homepage, painel da GPU, Jellyfin, Immich, a suite arr, SearXNG, Beszel, Scrutiny, os extras, O Dispatch, Proxmox, Open WebUI e ComfyUI.
+
+- O **Open WebUI** e o **ComfyUI** aparecem em baixo quando a respetiva VM está desligada. É normal, porque só corre uma de cada vez. Se os avisos incomodarem, pausa esses dois monitores ou tira-lhes a notificação.
+- **Ligar notificações:** *Settings → Notifications → Setup Notification* (por exemplo Telegram: crias um bot com o @BotFather e colas o token e o chat ID). Depois ativa-a em cada monitor, ou marca *Apply on all existing monitors*.
+- Endpoints usados: `/health` no Jellyfin, `/api/server/ping` no Immich, `/ping` no Sonarr, Radarr e Prowlarr, `/healthz` no SearXNG. Os outros usam a página principal.
