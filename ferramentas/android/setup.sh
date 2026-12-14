@@ -2,7 +2,8 @@
 # Instala o atalho Homelab no Termux. Ver capítulo 12 do manual.
 set -e
 R=https://raw.githubusercontent.com/DvdDuarte/homelab-ia-local/main/ferramentas/android
-yes | pkg update >/dev/null 2>&1 || true
+echo "A atualizar o Termux (pode demorar uns minutos)..."
+yes | pkg upgrade -y -o Dpkg::Options::=--force-confnew >/dev/null 2>&1 || true
 pkg install -y openssh termux-tools >/dev/null
 mkdir -p ~/.shortcuts ~/.ssh
 for f in Homelab Homelab-fechar; do curl -fsSL "$R/$f.sh" -o ~/.shortcuts/$f; chmod +x ~/.shortcuts/$f; done
