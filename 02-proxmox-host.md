@@ -208,3 +208,17 @@ WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload && systemctl enable --now wifi-dhcp-retry
 ```
+
+### IP fixo no Wi-Fi
+
+Com DHCP o router pode dar outro IP ao host depois de um reinício, e o servidor "desaparece". Fixa-o em `/etc/network/interfaces`:
+
+```
+iface <wlan> inet static
+	address 192.168.1.245/24
+	gateway 192.168.1.254
+	dns-nameservers 192.168.1.254 1.1.1.1
+	post-up iw dev <wlan> set power_save off || true
+```
+
+E em `/etc/resolv.conf`, `nameserver 192.168.1.254` e `nameserver 1.1.1.1`. Reserva também esse IP no router (DHCP → reserva por MAC), para que não o entregue a outro aparelho.

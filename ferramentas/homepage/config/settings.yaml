@@ -1,0 +1,18 @@
+title: Homelab
+language: pt
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  IA:
+    style: row
+    columns: 4
+  Media:
+    style: row
+    columns: 4
+  Downloads:
+    style: row
+    columns: 4
+  Sistema:
+    style: row
+    columns: 4

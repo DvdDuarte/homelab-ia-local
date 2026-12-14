@@ -1,0 +1,112 @@
+- IA:
+    - Trocar GPU:
+        icon: mdi-swap-horizontal
+        href: http://10.10.20.120:8099
+        description: Escolhe qual VM fica com a RTX 3060
+        widget:
+          type: customapi
+          url: http://gpu-control:8099/api/status
+          mappings:
+            - field: gpu
+              label: GPU em
+            - field: comfyui
+              label: ComfyUI
+            - field: llm
+              label: LLM
+    - ComfyUI:
+        icon: comfyui.png
+        href: http://10.10.20.101:8188
+        description: Gerar imagens (VM 100)
+        siteMonitor: http://10.10.20.101:8188
+    - Chat IA (Open WebUI):
+        icon: open-webui.png
+        href: http://10.10.20.102:3000
+        description: Qwen4 sem censura (VM 101)
+        siteMonitor: http://10.10.20.102:3000
+    - API do LLM:
+        icon: mdi-api
+        href: http://10.10.20.102:8080/v1/models
+        description: OpenAI-compatible, para o VS Code
+        siteMonitor: http://10.10.20.102:8080/health
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://10.10.20.120:8096
+        description: Filmes e séries
+        server: local
+        container: jellyfin
+        widget:
+          type: jellyfin
+          url: http://10.10.20.120:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: true
+    - Immich:
+        icon: immich.png
+        href: http://10.10.20.120:2283
+        description: Fotos
+        server: local
+        container: immich_server
+        widget:
+          type: immich
+          url: http://10.10.20.120:2283
+          key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
+          version: 2
+    - Seerr:
+        icon: jellyseerr.png
+        href: http://10.10.20.120:5055
+        description: Pedir filmes e séries
+        server: local
+        container: seerr
+
+- Downloads:
+    - Sonarr:
+        icon: sonarr.png
+        href: http://10.10.20.120:8989
+        description: Séries
+        server: local
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://10.10.20.120:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Radarr:
+        icon: radarr.png
+        href: http://10.10.20.120:7878
+        description: Filmes
+        server: local
+        container: radarr
+        widget:
+          type: radarr
+          url: http://10.10.20.120:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://10.10.20.120:9696
+        description: Indexadores
+        server: local
+        container: prowlarr
+    - Bazarr:
+        icon: bazarr.png
+        href: http://10.10.20.120:6767
+        description: Legendas
+        server: local
+        container: bazarr
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://10.10.20.120:8080
+        description: Cliente de torrents
+        server: local
+        container: qbittorrent
+
+- Sistema:
+    - Proxmox:
+        icon: proxmox.png
+        href: https://10.10.20.100:8006
+        description: Hipervisor
+    - O Dispatch:
+        icon: mdi-newspaper-variant-outline
+        href: http://10.10.20.110:8090
+        description: Resumo de notícias local (CT 102)
+        siteMonitor: http://10.10.20.110:8090

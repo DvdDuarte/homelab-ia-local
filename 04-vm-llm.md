@@ -132,6 +132,8 @@ Dicas:
 
 ## 4.7 Usar como assistente de programação
 
+Guia completo com o Continue e o Cline no [capítulo 10](10-vscode.html); conversar com os teus documentos (RAG) no [capítulo 9](09-rag.html).
+
 O `llama-server` fala a API da OpenAI em `http://10.10.20.102:8080/v1`, por isso funciona com qualquer cliente:
 
 | Ferramenta | Configuração |

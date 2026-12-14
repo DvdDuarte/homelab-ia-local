@@ -52,5 +52,11 @@ Os IPs são exemplos de uma rede privada. Adapta-os à tua.
 5. [Alternar a GPU entre VMs](05-alternar-gpu.md)
 6. [Escolha dos modelos](06-modelos.md)
 7. [Resolução de problemas](07-problemas.md)
+8. [Criar uma LoRA com a tua cara](08-lora-pessoal.md)
+9. [RAG: conversar com os teus documentos](09-rag.md)
+10. [LLM no VS Code](10-vscode.md)
+11. [Discos e RAID (ZFS)](11-armazenamento-raid.md)
+12. [Jellyfin, Immich, arr e Homepage](12-media-homepage.md)
+13. [Outros serviços para o servidor](13-servicos-recomendados.md)
 
 > **Nota sobre conteúdo sem censura:** os modelos "abliterated/heretic" e NSFW respondem e geram sem filtros. Usa-os só com conteúdo legal, de adultos que consentem. Nunca com menores e nunca com imagens de pessoas reais sem o seu consentimento.

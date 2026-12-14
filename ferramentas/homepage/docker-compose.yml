@@ -1,0 +1,20 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=*
+      - TZ=Europe/Lisbon
+    env_file: .env            # chaves das APIs (HOMEPAGE_VAR_*), fora do git
+    volumes:
+      - ./config:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # estado dos contentores
+
+  gpu-control:
+    build: ../gpu-control
+    container_name: gpu-control
+    restart: unless-stopped
+    ports: ["8099:8099"]
+    env_file: .env
