@@ -45,8 +45,9 @@
         container: jellyfin
         widget:
           type: jellyfin
-          url: http://10.10.20.120:8096
+          url: http://jf-compat
           key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          version: 2
           enableBlocks: true
           enableNowPlaying: true
     - Immich:
@@ -117,7 +118,7 @@
           url: http://10.10.20.120:8090
           username: admin@homelab.local
           password: "{{HOMEPAGE_VAR_BESZEL_PW}}"
-          systemId: pve
+          systemId: jj7d6yz8kz3nduf
     - Scrutiny:
         icon: scrutiny.png
         href: http://10.10.20.120:8081

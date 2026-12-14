@@ -220,3 +220,8 @@ cd /opt/stack/homepage && docker-compose pull && docker-compose up -d
 cd /opt/stack/immich   && docker-compose pull && docker-compose up -d   # lê antes as notas da versão do Immich
 docker image prune -f
 ```
+
+## Widgets do Jellyfin e do Beszel (correções)
+
+- **Jellyfin 12 + Homepage 2.10:** o widget do Homepage ainda chama `/emby/...`, caminho que o Jellyfin 12 já não aceita (dá *Unexpected end of JSON input*). Um nginx minúsculo (`jf-compat`, no compose da homepage) traduz `/emby/x` para `/x`, e o widget aponta para `url: http://jf-compat`. Configuração em [`ferramentas/homepage/jf-compat/default.conf`](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/homepage/jf-compat/default.conf). Quando o Homepage corrigir isto, volta a pôr `url: http://10.10.20.120:8096` e apaga o `jf-compat`.
+- **Beszel:** o widget entra como **superuser** (coleção `_superusers`), não como utilizador normal. Cria um com `docker exec beszel /beszel superuser upsert <email> <password> --dir /beszel_data` e, em `systemId`, usa o **ID** do sistema (vê-o no URL do sistema no Beszel), não o nome.
