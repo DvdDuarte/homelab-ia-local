@@ -255,18 +255,12 @@ O telemóvel, tal como o PC, não sabe chegar à rede `10.10.20.x`. Há duas sol
 - **Atalho com túnel SSH no Termux**, igual ao do PC:
 
 1. Instala o **Termux** e o **Termux:Widget** a partir do **F-Droid** (as versões da Play Store estão desatualizadas). Opcionalmente instala também o **Termux:API**, que mostra os avisos.
-2. No Termux, corre:
-   ```bash
-   pkg install -y openssh termux-api
-   mkdir -p ~/.shortcuts ~/.ssh
-   for f in Homelab Homelab-fechar; do
-     curl -fsSL https://raw.githubusercontent.com/DvdDuarte/homelab-ia-local/main/ferramentas/android/$f.sh -o ~/.shortcuts/$f
-     chmod +x ~/.shortcuts/$f
-   done
-   ssh-keygen -t ed25519 -f ~/.ssh/homelab_android -N "" -C android
-   cat ~/.ssh/homelab_android.pub
+2. No Termux, corre `curl -fsSL https://raw.githubusercontent.com/DvdDuarte/homelab-ia-local/main/ferramentas/android/setup.sh | bash`. Atualiza o Termux, instala o `openssh`, copia os dois atalhos para `~/.shortcuts`, gera a chave `~/.ssh/homelab_android` e mostra a chave pública.
+3. Junta a chave pública ao `/root/.ssh/authorized_keys` do host Proxmox, **limitada aos túneis**, para que essa chave não abra uma shell nem chegue a outros destinos:
    ```
-3. Junta a chave pública que aparece ao `/root/.ssh/authorized_keys` do host Proxmox.
+   restrict,port-forwarding,command="/usr/sbin/nologin",permitopen="10.10.20.120:3000",permitopen="10.10.20.120:8099",... ssh-ed25519 AAAA... android
+   ```
+   Põe um `permitopen` para cada serviço do atalho.
 4. No ecrã inicial: toque longo → *Widgets* → **Termux:Widget** → escolhe **Homelab**.
 
 Ao tocar em **Homelab**, abre os túneis e a página `http://localhost:8099/links`, com todos os serviços em `localhost:<porta>`. **Homelab-fechar** fecha os túneis. Só funciona no Wi-Fi de casa: fora de casa precisas de uma VPN (Tailscale ou WireGuard) até ao servidor.
