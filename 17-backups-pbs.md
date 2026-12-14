@@ -10,7 +10,7 @@ O [Proxmox Backup Server](https://pbs.proxmox.com) (PBS) faz cópias **increment
 | | |
 |---|---|
 | Onde corre | CT 130 `pbs`, `10.10.20.130`, Debian 13, 1,5 GB RAM |
-| Interface | `https://10.10.20.130:8007` (login `root`, realm *Linux PAM*, a password de root do contentor) |
+| Interface | `https://10.10.20.130:8007` (utilizador `admin`, realm *Proxmox Backup authentication server*; criado com `proxmox-backup-manager user create admin@pbs --password ...` e `acl update / Admin --auth-id admin@pbs`) |
 | Datastore | `tank` → `/datastore` = `tank/backups/pbs` no pool RAIDZ2 (zstd, recordsize 1M) |
 | No Proxmox | armazenamento `pbs` (Datacenter → Storage) |
 
