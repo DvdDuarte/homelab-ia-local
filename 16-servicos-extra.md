@@ -88,7 +88,7 @@ O contentor já tem `/dev/dri` e o `ffmpeg` vê o `hevc_qsv`. Falta escolheres o
 
 1. Abre `http://10.10.20.120:8265` → **Libraries → Library +**.
 2. **Source:** `/media/movies` (e outra biblioteca para `/media/tv`). **Transcode cache:** `/temp`.
-3. **Transcode options → Flows:** escolhe o flow de exemplo *"Video: Transcode to HEVC (QSV)"*, ou nos Classic Plugins o *Boosh-Transcode Using QSV GPU & FFMPEG*.
+3. **Transcode options → Flows:** escolhe um dos flows de exemplo de HEVC e muda o encoder para `hevc_qsv`, ou usa nos Classic Plugins o *Boosh-Transcode Using QSV GPU & FFMPEG*.
 4. **Nodes** (barra lateral): no nó `media-qsv` põe **1 worker de GPU** e 0 de CPU.
 5. Faz primeiro um teste com uma pasta pequena e confirma no Jellyfin que o ficheiro abre bem.
 
