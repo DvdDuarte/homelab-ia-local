@@ -61,6 +61,7 @@
           url: http://10.10.20.120:2283
           key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
           version: 2
+          fields: ["photos", "videos", "storage"]
     - Seerr:
         icon: jellyseerr.png
         href: http://10.10.20.120:5055
@@ -125,7 +126,7 @@
           password: "{{HOMEPAGE_VAR_BESZEL_PW}}"
           systemId: jj7d6yz8kz3nduf
           version: 2
-          fields: ["cpu", "memory", "disk", "temp"]
+          fields: ["cpu", "memory", "temp"]
     - Uptime Kuma:
         icon: uptime-kuma.png
         href: http://10.10.20.120:3002

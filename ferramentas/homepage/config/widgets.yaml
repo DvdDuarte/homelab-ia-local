@@ -1,6 +1,13 @@
-- greeting:
-    text_size: xl
-    text: Homelab
+- resources:
+    cpu: true
+    memory: true
+    disk:
+      - /
+      - /data
+    cputemp: true
+    uptime: true
+    units: metric
+    expanded: true
 - datetime:
     text_size: xl
     format:

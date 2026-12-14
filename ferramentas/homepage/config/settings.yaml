@@ -3,9 +3,9 @@ description: Servidor de casa
 favicon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
 language: pt
 theme: dark
-color: slate
-headerStyle: boxedWidgets
-cardBlur: md
+color: neutral
+headerStyle: clean
+cardBlur: none
 statusStyle: dot
 hideVersion: true
 useEqualHeights: true

@@ -17,6 +17,7 @@ services:
     volumes:
       - ./config:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro   # estado dos contentores
+      - /data:/data:ro                                   # espaço do pool no widget de recursos
 
   gpu-control:
     build: ../gpu-control

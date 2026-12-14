@@ -1,48 +1,48 @@
-/* Fundo: gradiente escuro com brilhos suaves (sem imagens externas) */
-body, #page_wrapper {
-  background:
-    radial-gradient(1200px 700px at 10% -10%, rgba(99,102,241,.28), transparent 60%),
-    radial-gradient(900px 600px at 100% 0%, rgba(236,72,153,.18), transparent 60%),
-    radial-gradient(1000px 800px at 50% 120%, rgba(20,184,166,.20), transparent 60%),
-    #0b1020 !important;
-  background-attachment: fixed !important;
+/* Visual sóbrio: cores sólidas, uma só cor de destaque, sem gradientes nem sombras */
+:root {
+  --bg: #0e0f11;
+  --card: #16181b;
+  --card-hover: #1b1e22;
+  --line: #24272c;
+  --line-hover: #3a3f46;
+  --muted: #8b9099;
+  --accent: #d4d4d8;
 }
-#page_container { max-width: 1500px; margin: 0 auto; }
+body, #page_wrapper { background: var(--bg) !important; }
+#page_container { max-width: 1400px; margin: 0 auto; }
 
-/* Cartões: vidro fosco, cantos maiores, realce ao passar o rato */
 .service-card {
-  background: rgba(255,255,255,.045) !important;
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 16px !important;
-  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  background: var(--card) !important;
+  border: 1px solid var(--line);
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: border-color .12s ease, background-color .12s ease;
 }
-.service-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(129,140,248,.55);
-  background: rgba(255,255,255,.07) !important;
-}
-.service-name { font-weight: 600; letter-spacing: .2px; }
-.service-description { opacity: .7; }
+.service-card:hover { background: var(--card-hover) !important; border-color: var(--line-hover); }
+.service-name { font-weight: 600; }
+.service-description { color: var(--muted) !important; }
 
-/* Blocos de números dos widgets */
 .service-block {
-  background: rgba(0,0,0,.25) !important;
-  border-radius: 10px !important;
+  background: var(--bg) !important;
+  border: 1px solid var(--line);
+  border-radius: 6px !important;
 }
 
-/* Títulos dos grupos */
 .service-group-name {
-  font-size: 1.05rem !important;
-  font-weight: 700 !important;
-  letter-spacing: .08em;
+  font-size: .8rem !important;
+  font-weight: 600 !important;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  opacity: .85;
+  color: var(--muted) !important;
 }
 
-/* Separadores (tabs) */
-#myTab { border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
-#myTab button[aria-selected="true"] { background: rgba(129,140,248,.25) !important; border-radius: 10px; }
+#myTab { background: transparent; border-bottom: 1px solid var(--line); border-radius: 0; }
+#myTab button { border-radius: 0 !important; }
+#myTab button[aria-selected="true"] {
+  background: transparent !important;
+  box-shadow: inset 0 -2px 0 var(--accent);
+  color: var(--accent);
+}
 
-/* Cabeçalho */
-#information-widgets { border-radius: 16px; }
-.information-widget-greeting span { font-weight: 800; background: linear-gradient(90deg,#a5b4fc,#f0abfc); -webkit-background-clip: text; color: transparent; }
+#information-widgets { border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+.bookmark-text, .bookmark { background: var(--card) !important; border-radius: 6px !important; }
