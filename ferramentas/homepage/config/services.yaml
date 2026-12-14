@@ -148,3 +148,45 @@
         description: Transformar e analisar dados
         server: local
         container: cyberchef
+
+- IA extra:
+    - Vane (pesquisa com IA):
+        icon: perplexica.png
+        href: http://10.10.20.120:3001
+        description: Perguntas com resposta e fontes (precisa da VM do LLM)
+        server: local
+        container: vane
+    - SillyTavern:
+        icon: sillytavern.png
+        href: http://10.10.20.120:8000
+        description: Personagens e roleplay com o Qwen4
+        server: local
+        container: sillytavern
+    - Kokoro TTS:
+        icon: mdi-account-voice
+        href: http://10.10.20.120:8880
+        description: Vozes para o chat e o SillyTavern
+        server: local
+        container: kokoro
+
+- Casa:
+    - HomeBox:
+        icon: homebox.png
+        href: http://10.10.20.120:7745
+        description: Inventário da casa e garantias
+        server: local
+        container: homebox
+    - LubeLogger:
+        icon: lubelogger.png
+        href: http://10.10.20.120:8084
+        description: Manutenção e gastos do carro
+        server: local
+        container: lubelogger
+
+- Conversão:
+    - Tdarr:
+        icon: tdarr.png
+        href: http://10.10.20.120:8265
+        description: Converter a biblioteca para HEVC (GPU Intel)
+        server: local
+        container: tdarr

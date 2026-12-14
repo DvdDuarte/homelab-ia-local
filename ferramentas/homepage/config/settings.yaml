@@ -19,3 +19,12 @@ layout:
   Ferramentas:
     style: row
     columns: 4
+  IA extra:
+    style: row
+    columns: 4
+  Casa:
+    style: row
+    columns: 4
+  Conversão:
+    style: row
+    columns: 4

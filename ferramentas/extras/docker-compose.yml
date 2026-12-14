@@ -1,0 +1,85 @@
+# Serviços extra: pesquisa com IA, inventário, carro, Tdarr, SillyTavern e voz.
+services:
+  vane:                       # ex-Perplexica: "Perplexity" local
+    image: itzcrazykns1337/vane:slim-latest
+    container_name: vane
+    restart: unless-stopped
+    ports: ["3001:3000"]
+    environment:
+      - SEARXNG_API_URL=http://10.10.20.120:8888
+    volumes:
+      - ./vane:/home/vane/data
+
+  homebox:
+    image: ghcr.io/sysadminsmedia/homebox:latest
+    container_name: homebox
+    restart: unless-stopped
+    ports: ["7745:7745"]
+    environment:
+      - TZ=Europe/Lisbon
+      - HBOX_OPTIONS_ALLOW_REGISTRATION=true
+      - HBOX_LOG_LEVEL=info
+      - HBOX_AUTH_API_KEY_PEPPER=${HBOX_PEPPER}
+    volumes:
+      - ./homebox:/data
+
+  lubelogger:
+    image: ghcr.io/hargata/lubelogger:latest
+    container_name: lubelogger
+    restart: unless-stopped
+    ports: ["8084:8080"]
+    environment:
+      - TZ=Europe/Lisbon
+      - LC_ALL=pt_PT
+      - LANG=pt_PT
+    volumes:
+      - ./lubelogger/data:/App/data
+      - ./lubelogger/keys:/root/.aspnet/DataProtection-Keys
+
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    restart: unless-stopped
+    ports: ["8265:8265", "8266:8266"]
+    environment:
+      - TZ=Europe/Lisbon
+      - PUID=1000
+      - PGID=1000
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true
+      - inContainer=true
+      - nodeName=media-qsv
+      - ffmpegVersion=7
+    devices:
+      - /dev/dri:/dev/dri
+    group_add: ["992", "44"]
+    volumes:
+      - ./tdarr/server:/app/server
+      - ./tdarr/configs:/app/configs
+      - ./tdarr/logs:/app/logs
+      - /data/media:/media
+      - /data/tdarr-cache:/temp
+
+  sillytavern:
+    image: ghcr.io/sillytavern/sillytavern:latest
+    container_name: sillytavern
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    environment:
+      - TZ=Europe/Lisbon
+      - SILLYTAVERN_LISTEN=true
+      - SILLYTAVERN_WHITELISTMODE=true
+      - SILLYTAVERN_WHITELIST=["127.0.0.1","::1","192.168.1.0/24","10.10.0.0/16","172.16.0.0/12"]
+    volumes:
+      - ./sillytavern/config:/home/node/app/config
+      - ./sillytavern/data:/home/node/app/data
+      - ./sillytavern/plugins:/home/node/app/plugins
+      - ./sillytavern/extensions:/home/node/app/public/scripts/extensions/third-party
+
+  kokoro:                     # voz (TTS) compatível com a API da OpenAI
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    container_name: kokoro
+    restart: unless-stopped
+    ports: ["8880:8880"]
