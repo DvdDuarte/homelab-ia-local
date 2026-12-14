@@ -195,6 +195,15 @@
         description: Inventário da casa e garantias
         server: local
         container: homebox
+    - Spoolman:
+        icon: spoolman.png
+        href: http://10.10.20.120:7912
+        description: Filamento da Bambu P2S
+        server: local
+        container: spoolman
+        widget:
+          type: spoolman
+          url: http://10.10.20.120:7912
     - LubeLogger:
         icon: lubelogger.png
         href: http://10.10.20.120:8084

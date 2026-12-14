@@ -94,3 +94,26 @@ O contentor já tem `/dev/dri` e o `ffmpeg` vê o `hevc_qsv`. Falta escolheres o
 
 > O Tdarr **substitui** o ficheiro original pelo convertido. Começa com uma biblioteca de teste e só depois aponta para a biblioteca toda.
 > O Sonarr e o Radarr veem o ficheiro novo na análise seguinte (podes forçar com *Refresh & Scan*).
+
+## 16.7 Spoolman: filamento da Bambu P2S
+
+O [Spoolman](https://github.com/Donkie/Spoolman) (porta **7912**) é o inventário das bobines: fabricante, material, cor, preço, peso inicial e peso restante. Com isso calcula o **custo de cada impressão** e avisa quando uma bobine está a acabar.
+
+```yaml
+  spoolman:
+    image: ghcr.io/donkie/spoolman:latest
+    container_name: spoolman
+    restart: unless-stopped
+    ports: ["7912:8000"]
+    environment: [TZ=Europe/Lisbon, PUID=1000, PGID=1000]
+    volumes:
+      - ./spoolman:/home/app/.local/share/spoolman
+```
+
+Como usar:
+1. **Filaments:** cria os tipos (por exemplo *Bambu PLA Basic, preto, 1,24 g/cm³, 1 kg, 20 €*). Também os podes importar da base de dados externa (*SpoolmanDB*), com centenas de filamentos já preenchidos.
+2. **Spools:** uma entrada por bobine física. Imprime a **etiqueta QR** (*Print labels*) e cola-a na bobine.
+3. **Descontar o que gastas:** depois de cada impressão, desconta os gramas que o Bambu Studio ou o OrcaSlicer indicam. No telemóvel, lê o QR da bobine e escreve o peso.
+4. **Automático:** a P2S não fala com o Spoolman diretamente. Para descontar sozinho, liga-o ao teu Home Assistant (integração *Spoolman* + *Bambu Lab*), que lê o consumo da impressora pela LAN.
+
+Está na homepage, no separador *Extras*, com um widget que mostra o peso restante das bobines, e no Uptime Kuma.
