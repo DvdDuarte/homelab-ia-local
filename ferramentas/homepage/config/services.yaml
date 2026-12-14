@@ -108,6 +108,23 @@
         container: qbittorrent
 
 - Sistema:
+    - Beszel:
+        icon: beszel.png
+        href: http://10.10.20.120:8090
+        description: CPU, RAM, disco e temperatura do servidor
+        widget:
+          type: beszel
+          url: http://10.10.20.120:8090
+          username: admin@homelab.local
+          password: "{{HOMEPAGE_VAR_BESZEL_PW}}"
+          systemId: pve
+    - Scrutiny:
+        icon: scrutiny.png
+        href: http://10.10.20.120:8081
+        description: Saúde S.M.A.R.T. dos discos
+        widget:
+          type: scrutiny
+          url: http://10.10.20.120:8081
     - Proxmox:
         icon: proxmox.png
         href: https://10.10.20.100:8006

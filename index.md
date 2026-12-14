@@ -59,5 +59,6 @@ Os IPs são exemplos de uma rede privada. Adapta-os à tua.
 12. [Jellyfin, Immich, arr e Homepage](12-media-homepage.md)
 13. [Outros serviços para o servidor](13-servicos-recomendados.md)
 14. [SearXNG: pesquisa privada](14-searxng.md)
+15. [Monitorização: Beszel e Scrutiny](15-monitorizacao.md)
 
 > **Nota sobre conteúdo sem censura:** os modelos "abliterated/heretic" e NSFW respondem e geram sem filtros. Usa-os só com conteúdo legal, de adultos que consentem. Nunca com menores e nunca com imagens de pessoas reais sem o seu consentimento.
