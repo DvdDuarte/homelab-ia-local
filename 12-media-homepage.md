@@ -244,5 +244,5 @@ Fluxo completo: pedes um filme no Seerr → o Radarr procura-o nos indexadores d
 ## Aspeto da homepage
 
 - **Separadores:** *Início* (IA, Media, Sistema), *Downloads* (arr, qBittorrent, Tdarr) e *Extras* (IA extra, Casa, Ferramentas). Definidos com `tab:` em `layout` no `settings.yaml`, com um ícone `mdi-*` por grupo.
-- **Cabeçalho** (`widgets.yaml`): CPU, RAM, disco do sistema e do pool `/data` (montado só de leitura na homepage), temperatura e uptime; hora, data, tempo em Lisboa (Open-Meteo, sem chave) e pesquisa pelo SearXNG. A *quicklaunch* (começa a escrever em qualquer sítio da página) também procura serviços e, se não encontrar, pesquisa no SearXNG.
+- **Cabeçalho** (`widgets.yaml`): CPU, RAM, disco do sistema e do pool `/data` (montado só de leitura na homepage), temperatura e uptime; hora, data, tempo em Braga (Open-Meteo, sem chave) e pesquisa pelo SearXNG. A *quicklaunch* (começa a escrever em qualquer sítio da página) também procura serviços e, se não encontrar, pesquisa no SearXNG.
 - **Estilo** (`custom.css`): cores sólidas e neutras, cartões com borda fina, uma só cor de destaque e separadores sublinhados. Sem gradientes, sombras nem desfoque. As cores estão em variáveis no topo do ficheiro (`--bg`, `--card`, `--accent`...). Para voltar ao estilo original, esvazia o `custom.css`.

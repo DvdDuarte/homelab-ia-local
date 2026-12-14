@@ -20,9 +20,9 @@
       day: numeric
       month: long
 - openmeteo:
-    label: Lisboa
-    latitude: 38.72
-    longitude: -9.14
+    label: Braga
+    latitude: 41.55
+    longitude: -8.42
     timezone: Europe/Lisbon
     units: metric
     cache: 15
