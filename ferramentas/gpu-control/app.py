@@ -38,26 +38,90 @@ def switch(target):
     except Exception as e:
         busy["msg"] = "Erro: %s" % e
 
+HEALTH = {"comfyui": "http://10.10.20.101:8188/system_stats", "llm": "http://10.10.20.102:8080/health"}
+
+def ready(name):
+    """A VM pode estar ligada e o serviço ainda a arrancar (o LLM demora ~2 min a carregar o modelo)."""
+    try:
+        with urllib.request.urlopen(HEALTH[name], timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
 def state():
     s = {n: status(v) for n, v in VMS.items()}
     on = [n for n in VMS if s[n] == "running"]
-    return {"gpu": on[0] if on else "nenhuma", "comfyui": s["comfyui"], "llm": s["llm"], "busy": busy["msg"]}
+    out = {"gpu": on[0] if on else "nenhuma", "comfyui": s["comfyui"], "llm": s["llm"], "busy": busy["msg"]}
+    for n in VMS:
+        out[n + "_ready"] = s[n] == "running" and ready(n)
+    return out
 
-PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width">
-<title>GPU</title><style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;max-width:520px;margin:40px auto;padding:0 16px}
-button{font-size:18px;padding:14px;margin:6px 0;width:100%;border:0;border-radius:10px;background:#334155;color:#fff;cursor:pointer}
-button.on{background:#16a34a}a{color:#93c5fd}#s{margin:16px 0;font-size:15px;color:#94a3b8}</style>
-<h1>RTX 3060</h1><div id=s>…</div>
-<button id=comfyui onclick="go('comfyui')">Imagens: ComfyUI (VM 100)</button>
-<button id=llm onclick="go('llm')">Chat e código: LLM (VM 101)</button>
-<button onclick="go('off')">Desligar as duas</button>
-<p>Abrir: <a href="{comfyui}">ComfyUI</a> · <a href="{llm}">Chat (Open WebUI)</a></p>
+PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>GPU · Homelab</title>
+<style>
+:root{--bg:#0e0f11;--card:#16181b;--line:#24272c;--line2:#3a3f46;--text:#e4e4e7;--muted:#8b9099;--ok:#22c55e;--warn:#eab308;--off:#52525b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:56px auto;padding:0 20px}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+h1{font-size:18px;font-weight:600;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:18px}
+.card.active{border-color:var(--line2)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.name{font-weight:600}
+.desc{color:var(--muted);font-size:13px}
+.state{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}
+.actions{display:flex;gap:8px;margin-top:auto}
+button,.open{font:inherit;font-size:14px;border-radius:6px;padding:7px 14px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--text);text-decoration:none}
+button.primary{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,.open:hover{border-color:var(--muted)}
+.open[hidden]{display:none}
+footer{margin-top:20px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+</style>
+<main>
+<header><h1>RTX 3060</h1><span class=sub id=gpu>&hellip;</span></header>
+<div class=grid>
+ <section class=card id=c-comfyui>
+  <div class=top><div><div class=name>ComfyUI</div><div class=desc>Gerar imagens &middot; VM 100</div></div>
+  <div class=state><span class=dot></span><span class=lbl>&hellip;</span></div></div>
+  <div class=actions><button data-t=comfyui>Usar a GPU aqui</button><a class=open href="{comfyui}" target=_blank hidden>Abrir</a></div>
+ </section>
+ <section class=card id=c-llm>
+  <div class=top><div><div class=name>LLM &middot; Open WebUI</div><div class=desc>Chat e c&oacute;digo (Qwen4) &middot; VM 101</div></div>
+  <div class=state><span class=dot></span><span class=lbl>&hellip;</span></div></div>
+  <div class=actions><button data-t=llm>Usar a GPU aqui</button><a class=open href="{llm}" target=_blank hidden>Abrir</a></div>
+ </section>
+</div>
+<footer><span id=msg></span><button data-t=off>Desligar as duas</button></footer>
+</main>
 <script>
-async function upd(){const r=await fetch('api/status');const j=await r.json();
-document.getElementById('s').textContent=j.busy||('GPU em: '+j.gpu+(j.gpu=='llm'?' (o modelo demora ~2 min a carregar)':''));
-for(const k of ['comfyui','llm'])document.getElementById(k).className=j[k]=='running'?'on':'';}
-async function go(t){await fetch('api/switch/'+t,{method:'POST'});upd();}
-upd();setInterval(upd,3000);</script>"""
+const q=s=>document.querySelector(s);
+async function upd(){
+ let j; try{j=await (await fetch('api/status')).json()}catch(e){q('#msg').textContent='Sem liga\\u00e7\\u00e3o ao painel';return}
+ const busy=!!j.busy&&!j.busy.startsWith('Erro');
+ q('#gpu').textContent=j.gpu=='nenhuma'?'Livre':'Em uso: '+(j.gpu=='llm'?'LLM':'ComfyUI');
+ q('#msg').textContent=j.busy||'';
+ for(const k of ['comfyui','llm']){
+  const c=q('#c-'+k),on=j[k]=='running',rd=j[k+'_ready'];
+  c.classList.toggle('active',on);
+  c.querySelector('.dot').className='dot'+(rd?' ok':on?' warn':'');
+  c.querySelector('.lbl').textContent=rd?'Pronto':on?(k=='llm'?'A carregar o modelo':'A arrancar'):'Desligada';
+  const b=c.querySelector('button');b.disabled=on||busy;b.className=on?'':'primary';b.textContent=on?'Em uso':'Usar a GPU aqui';
+  c.querySelector('.open').hidden=!rd;
+ }
+ q('footer button').disabled=busy||(j.comfyui!='running'&&j.llm!='running');
+}
+document.addEventListener('click',async e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t||e.target.disabled)return;
+ if(t=='off'&&!confirm('Desligar as duas VMs?'))return;
+ e.target.disabled=true;await fetch('api/switch/'+t,{method:'POST'});upd()});
+upd();setInterval(upd,3000);
+</script>"""
 
 class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json"):
