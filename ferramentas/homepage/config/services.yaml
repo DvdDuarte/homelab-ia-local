@@ -160,6 +160,11 @@
         siteMonitor: http://10.10.20.110:8090
 
 - Ferramentas:
+    - Stirling-PDF:
+        icon: stirling-pdf.png
+        href: http://10.10.20.120:8086
+        description: Juntar, dividir, OCR e converter PDFs
+        siteMonitor: http://10.10.20.120:8086
     - IT-Tools:
         icon: it-tools.png
         href: http://10.10.20.120:8082
@@ -174,6 +179,20 @@
         container: cyberchef
 
 - IA extra:
+    - AnythingLLM:
+        icon: anything-llm.png
+        href: http://10.10.20.120:3003
+        description: Perguntas sobre os teus documentos (usa o Qwen4)
+        siteMonitor: http://10.10.20.120:3003
+    - Whisper:
+        icon: mdi-microphone-message
+        href: http://10.10.20.120:8087
+        description: Transcrição de áudio e vídeo (API OpenAI)
+        siteMonitor: http://10.10.20.120:8087/health
+    - Fooocus:
+        icon: mdi-image-auto-adjust
+        href: http://10.10.20.101:7865
+        description: Imagens simples (VM do ComfyUI, só quando ligada)
     - Vane (pesquisa com IA):
         icon: mdi-text-search-variant
         href: http://10.10.20.120:3001
@@ -194,6 +213,21 @@
         container: kokoro
 
 - Casa:
+    - InvenTree:
+        icon: inventree.png
+        href: http://10.10.20.120:8010
+        description: Peças, filamento extra e componentes
+        siteMonitor: http://10.10.20.120:8010
+    - Ghostfolio:
+        icon: ghostfolio.png
+        href: http://10.10.20.120:3333
+        description: Investimentos e património
+        siteMonitor: http://10.10.20.120:3333
+    - Monica:
+        icon: monica.png
+        href: http://10.10.20.120:8085
+        description: Contactos, aniversários e notas
+        siteMonitor: http://10.10.20.120:8085
     - HomeBox:
         icon: homebox.png
         href: http://10.10.20.120:7745
