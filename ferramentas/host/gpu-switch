@@ -1,17 +1,3 @@
----
-title: 5. Alternar a GPU
-nav_order: 6
----
-
-# 5. Alternar a GPU entre as VMs
-
-As duas VMs têm a mesma RTX 3060 em `hostpci0`. O Proxmox **não deixa arrancar** uma VM se a GPU já estiver a ser usada pela outra. Além disso, 20 GB + 24 GB de RAM não cabem nos 32 GB do host. Por isso corre **uma VM de cada vez**.
-
-## Script `gpu-switch` (no host)
-
-`/usr/local/bin/gpu-switch`:
-
-```bash
 #!/bin/bash
 # Alterna a RTX 3060 entre a VM do ComfyUI (100) e a VM do LLM (101).
 # Uso: gpu-switch comfyui | llm | off | status
@@ -51,26 +37,3 @@ fi
 qm list | awk "NR==1||\$1==100||\$1==101"
 [ -n "$ON" ] && info $ON && echo && echo "(espera ~1 min até o serviço arrancar)"
 exit 0
-```
-
-```bash
-chmod +x /usr/local/bin/gpu-switch
-gpu-switch comfyui   # imagens
-gpu-switch llm       # programação / conversa
-gpu-switch status    # mostra o que está ligado e os links para lá chegar
-```
-
-Do teu PC, sem abrir a interface do Proxmox:
-
-```powershell
-ssh root@<IP-do-host> gpu-switch llm
-```
-
-## Arranque automático
-
-Para uma das VMs arrancar sozinha quando o servidor liga (por exemplo, o LLM):
-
-```bash
-qm set 101 --onboot 1
-qm set 100 --onboot 0
-```

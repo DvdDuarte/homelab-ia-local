@@ -193,7 +193,7 @@ upd();setInterval(upd,3000);
 # cada serviço fica em localhost:<porta> do próprio aparelho.
 TUNNEL_LINKS = [(3000, "Homepage"), (8099, "Trocar GPU"), (8188, "ComfyUI"), (3010, "Chat (Open WebUI)"),
                 (8096, "Jellyfin"), (2283, "Immich"), (5055, "Seerr"), (3001, "Vane (pesquisa IA)"),
-                (8000, "SillyTavern"), (3002, "Uptime Kuma")]
+                (3002, "Uptime Kuma")]
 LINKS_PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Homelab (t&uacute;nel)</title>
 <style>body{margin:0;background:#0e0f11;color:#e4e4e7;font:16px/1.4 ui-sans-serif,system-ui,sans-serif;padding:24px;max-width:560px;margin:auto}

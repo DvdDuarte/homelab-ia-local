@@ -208,16 +208,10 @@
         description: Perguntas com resposta e fontes (precisa da VM do LLM)
         server: local
         container: vane
-    - SillyTavern:
-        icon: sillytavern.png
-        href: http://10.10.20.120:8000
-        description: Personagens e roleplay com o Qwen4
-        server: local
-        container: sillytavern
     - Kokoro TTS:
         icon: mdi-account-voice
         href: http://10.10.20.120:8880
-        description: Vozes para o chat e o SillyTavern
+        description: Vozes para o chat (Open WebUI e AnythingLLM)
         server: local
         container: kokoro
 

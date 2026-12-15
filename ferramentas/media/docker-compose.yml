@@ -1,0 +1,91 @@
+# Jellyfin + arr suite + Homepage. Dados em ${DATA} (pool ZFS), configs no SSD.
+x-arr: &arr
+  restart: unless-stopped
+  environment:
+    - PUID=${PUID}
+    - PGID=${PGID}
+    - TZ=${TZ}
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    group_add: ["992", "44"]   # render e video: Intel QuickSync
+    devices:
+      - /dev/dri:/dev/dri
+    ports: ["8096:8096"]
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG}/jellyfin:/config
+      - ${CONFIG}/jellyfin-cache:/cache
+      - ${DATA}/media:/data/media:ro
+
+  qbittorrent:
+    <<: *arr
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    ports: ["8080:8080", "6881:6881", "6881:6881/udp"]
+    volumes:
+      - ${CONFIG}/qbittorrent:/config
+      - ${DATA}:/data
+
+  prowlarr:
+    <<: *arr
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    ports: ["9696:9696"]
+    volumes:
+      - ${CONFIG}/prowlarr:/config
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+    ports: ["8191:8191"]
+
+  sonarr:
+    <<: *arr
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    ports: ["8989:8989"]
+    volumes:
+      - ${CONFIG}/sonarr:/config
+      - ${DATA}:/data
+
+  radarr:
+    <<: *arr
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    ports: ["7878:7878"]
+    volumes:
+      - ${CONFIG}/radarr:/config
+      - ${DATA}:/data
+
+  bazarr:
+    <<: *arr
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    ports: ["6767:6767"]
+    volumes:
+      - ${CONFIG}/bazarr:/config
+      - ${DATA}/media:/data/media
+
+  seerr:
+    image: seerr/seerr:latest
+    container_name: seerr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+    ports: ["5055:5055"]
+    volumes:
+      - ${CONFIG}/seerr:/app/config

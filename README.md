@@ -1,9 +1,10 @@
 # homelab-ia-local
 
-Manual passo a passo (em português) para montar **ComfyUI** e um **LLM de programação** 100 % locais e sem censura num servidor **Proxmox** com uma **RTX 3060 12 GB** em GPU passthrough.
+Manual (em português) de um servidor caseiro em **Proxmox**: IA 100 % local e sem censura numa **RTX 3060 12 GB** (ComfyUI + Z-Image Turbo, llama.cpp + Qwen4 Heretic) e os serviços da casa em Docker (Jellyfin, Immich, monitorização, inventários), com backups no Proxmox Backup Server.
 
 📖 **Lê o manual em:** https://dvdduarte.github.io/homelab-ia-local/
 
-Conteúdo: WireGuard (split tunnel), BIOS/IOMMU/vfio, rede do Proxmox (incluindo uplink por Wi-Fi USB com NAT), VMs Ubuntu 26.04 por cloud-init, ComfyUI + Z-Image Turbo, llama.cpp + Qwen4-35B-A3B Heretic + Open WebUI, e um script para alternar a GPU entre VMs.
+Um capítulo por tema, em quatro partes: **Base** (Proxmox, rede, acesso, discos, backups), **IA** (GPU, imagens, LoRA, LLM, chat, programação, voz), **Serviços** (filmes, fotos, homepage, monitorização, casa, ferramentas) e **Manutenção** (problemas e próximos passos).
 
-`workflows/` tem workflows do ComfyUI em formato API (arrasta-os para a interface).
+- `ferramentas/`: ficheiros de configuração (docker-compose, scripts do host, painel da GPU, app Android, atalhos do PC). Sem segredos: esses ficam nos `.env` do servidor.
+- `workflows/`: workflows do ComfyUI em formato API (arrasta-os para a interface).

@@ -3,66 +3,65 @@ title: Início
 nav_order: 1
 ---
 
-# Homelab de IA local em Proxmox
+# Homelab em Proxmox: IA local e serviços de casa
 
-Este manual explica, passo a passo, como montar dois serviços de IA **100 % locais** num servidor Proxmox com **uma única RTX 3060 de 12 GB**:
+Manual de um servidor caseiro que corre **IA 100 % local** (imagens e um LLM sem censura numa RTX 3060 de 12 GB) e os **serviços da casa** (filmes, fotos, monitorização, inventários), com backups.
 
-| VM | Para quê | Stack | Modelo principal |
-|----|----------|-------|------------------|
-| **100 `comfyui`** | Gerar e editar imagens | Ubuntu 26.04 + NVIDIA 620 + PyTorch 2.14 (CUDA 13) + ComfyUI | **Z-Image Turbo** (normal e versão NSFW v2) |
-| **101 `llm-coder`** | Assistente de programação e conversa | Ubuntu 26.04 + NVIDIA 620 + CUDA 13 + llama.cpp + Open WebUI | **Qwen4-35B-A3B Heretic** (sem censura) |
+Um capítulo por tema. Começa pela visão geral; depois vai direto ao tema que precisas.
 
-A GPU só pode estar entregue a **uma VM de cada vez**. Um script no host (`gpu-switch`) desliga uma VM e arranca a outra.
+## Base
 
-## Hardware de referência
+| | Capítulo | O que tem |
+|---|----------|-----------|
+| 1 | [Visão geral](01-visao-geral.html) | Hardware, o que corre onde, memória, passwords |
+| 2 | [Proxmox](02-proxmox.html) | BIOS, IOMMU, reservar a GPU, imagem cloud, contentores |
+| 3 | [Rede](03-rede.html) | Wi-Fi USB, IP fixo, NAT, WireGuard, passagem para o MikroTik |
+| 4 | [Acesso](04-acesso.html) | Chegar aos serviços do PC e do telemóvel, widgets do Android, todos os endereços |
+| 5 | [Discos](05-discos.html) | ZFS RAIDZ2, datasets, manutenção |
+| 6 | [Backups](06-backups.html) | Proxmox Backup Server, retenção, restaurar, cópias fora de casa |
 
-| Peça | Modelo |
-|------|--------|
-| CPU | Intel Core i5-7500 (4 cores / 4 threads) |
-| Motherboard | ASUS PRIME Z270-A |
-| RAM | 32 GB DDR4 |
-| GPU | NVIDIA GeForce RTX 3060 LHR 12 GB (passthrough) |
-| GPU do host | Intel HD 630 (integrada, usada para a consola do Proxmox) |
-| Disco do sistema | SSD 480 GB (Proxmox + discos das VMs, LVM-thin) |
-| Rede | Ethernet 1 GbE + Wi-Fi USB RTL8812AU (uplink para a internet) |
-| Proxmox | VE 9.2, kernel 7.0 |
+## Inteligência artificial
 
-## Arquitetura
+| | Capítulo | O que tem |
+|---|----------|-----------|
+| 7 | [Partilhar a GPU](07-gpu.html) | Trocar a RTX 3060 entre imagens e LLM, painel, proteção de RAM |
+| 8 | [Imagens](08-imagens.html) | VM do ComfyUI, Z-Image Turbo, workflows, Fooocus |
+| 9 | [LoRA com a tua cara](09-lora.html) | Treinar o modelo de imagem com fotos tuas |
+| 10 | [LLM](10-llm.html) | VM do LLM, Qwen4 Heretic, llama.cpp |
+| 11 | [Chat, documentos e pesquisa](11-chat-pesquisa.html) | Open WebUI, RAG, AnythingLLM, SearXNG, Vane |
+| 12 | [Programar](12-programacao.html) | VS Code (Continue, Cline), Tabby |
+| 13 | [Voz](13-voz.html) | Kokoro (texto → voz) e Whisper (voz → texto) |
+
+## Serviços da casa
+
+| | Capítulo | O que tem |
+|---|----------|-----------|
+| 14 | [Contentor dos serviços](14-contentor-servicos.html) | Como estão organizados, portas, memória, atualizar |
+| 15 | [Filmes e séries](15-multimedia.html) | Jellyfin, Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, Seerr, Tdarr |
+| 16 | [Fotos](16-fotos.html) | Immich |
+| 17 | [Homepage](17-homepage.html) | A página inicial com tudo |
+| 18 | [Monitorização](18-monitorizacao.html) | Beszel, Scrutiny, Uptime Kuma |
+| 19 | [Casa, carro e hobbies](19-casa.html) | HomeBox, InvenTree, Spoolman, LubeLogger, Ghostfolio, Monica |
+| 20 | [Ferramentas](20-ferramentas.html) | IT-Tools, CyberChef, Stirling-PDF, NetBox |
+
+## Manutenção
+
+| | Capítulo | O que tem |
+|---|----------|-----------|
+| 21 | [Problemas e soluções](21-problemas.html) | Tudo o que já correu mal e como se resolveu |
+| 22 | [Próximos passos](22-proximos-passos.html) | O que falta fazer e serviços que valem a pena |
+
+## Num relance
 
 ```
- PC (WireGuard, split tunnel) ──► Router MikroTik ──► (VLAN do homelab)
-                                                         │
-                         ┌───────────────────────────────┴──────────────┐
-                         │ Proxmox VE (host)                            │
-                         │  vmbr0 10.10.20.100/24  ◄── NAT ──► Wi-Fi    │
-                         │   ├─ VM 100 comfyui    10.10.20.101 :8188    │
-                         │   └─ VM 101 llm-coder  10.10.20.102 :8080/:3000
-                         │        RTX 3060 ──► só uma VM de cada vez    │
-                         └──────────────────────────────────────────────┘
+ Router MEO ── Wi-Fi ── Proxmox 192.168.1.245 / 10.10.20.100
+                          ├─ VM 100 comfyui  .101  imagens  ┐ RTX 3060:
+                          ├─ VM 101 llm      .102  LLM      ┘ uma de cada vez
+                          ├─ CT 120 media    .120  todos os serviços (Docker)
+                          ├─ CT 130 pbs      .130  backups
+                          └─ pool ZFS tank   4 × 2 TB RAIDZ2
 ```
 
-Os IPs são exemplos de uma rede privada. Adapta-os à tua.
+Ficheiros de configuração: pasta [`ferramentas/`](https://github.com/DvdDuarte/homelab-ia-local/tree/main/ferramentas). Workflows do ComfyUI: pasta [`workflows/`](https://github.com/DvdDuarte/homelab-ia-local/tree/main/workflows).
 
-## Ordem de leitura
-
-1. [Rede e WireGuard](01-rede-wireguard.md): porque é que a VPN cortava a internet e como resolver
-2. [Preparar o host Proxmox](02-proxmox-host.md): BIOS, IOMMU, vfio, rede e Wi-Fi
-3. [VM ComfyUI](03-vm-comfyui.md)
-4. [VM LLM de programação](04-vm-llm.md)
-5. [Alternar a GPU entre VMs](05-alternar-gpu.md)
-6. [Escolha dos modelos](06-modelos.md)
-7. [Resolução de problemas](07-problemas.md)
-8. [Criar uma LoRA com a tua cara](08-lora-pessoal.md)
-9. [RAG: conversar com os teus documentos](09-rag.md)
-10. [LLM no VS Code](10-vscode.md)
-11. [Discos e RAID (ZFS)](11-armazenamento-raid.md)
-12. [Jellyfin, Immich, arr e Homepage](12-media-homepage.md)
-13. [Outros serviços para o servidor](13-servicos-recomendados.md)
-14. [SearXNG: pesquisa privada](14-searxng.md)
-15. [Monitorização: Beszel e Scrutiny](15-monitorizacao.md)
-16. [Vane, SillyTavern, voz, HomeBox, LubeLogger e Tdarr](16-servicos-extra.md)
-17. [Backups: Proxmox Backup Server](17-backups-pbs.md)
-18. [InvenTree, finanças, PDF, RAG, Whisper e Fooocus](18-mais-servicos.md)
-19. [Netbox, Tabby e widgets no Android](19-netbox-tabby-widgets.md)
-
-> **Nota sobre conteúdo sem censura:** os modelos "abliterated/heretic" e NSFW respondem e geram sem filtros. Usa-os só com conteúdo legal, de adultos que consentem. Nunca com menores e nunca com imagens de pessoas reais sem o seu consentimento.
+> **Conteúdo sem censura:** os modelos "heretic" e NSFW respondem e geram sem filtros. Usa-os só com conteúdo legal e de adultos que consentem. Nunca com menores, e nunca com imagens de pessoas reais sem o seu consentimento.

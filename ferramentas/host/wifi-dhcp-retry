@@ -1,0 +1,17 @@
+#!/bin/bash
+# O Wi-Fi às vezes associa-se depois de o "networking" já ter tentado configurar a placa,
+# e o IP fixo fica por aplicar. Espera pela associação e aplica o IP fixo de /etc/network/interfaces.
+IF=wlx68ca00012b66
+ADDR=192.168.1.245/24
+GW=192.168.1.254
+for i in $(seq 1 60); do
+  if iw dev $IF link | grep -q Connected; then
+    pkill -f "dhclient.*$IF" 2>/dev/null
+    ip -4 addr show dev $IF | grep -q "${ADDR%/*}/" || ip addr add $ADDR dev $IF
+    for a in $(ip -4 -o addr show dev $IF | awk "{print \$4}" | grep -v "^$ADDR\$"); do ip addr del $a dev $IF; done
+    ip route replace default via $GW dev $IF
+    exit 0
+  fi
+  sleep 5
+done
+exit 1

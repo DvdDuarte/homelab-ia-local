@@ -1,4 +1,4 @@
-# Serviços extra: pesquisa com IA, inventário, carro, Tdarr, SillyTavern e voz.
+# Serviços extra: pesquisa com IA, inventário, carro, Tdarr e voz.
 services:
   vane:                       # ex-Perplexica: "Perplexity" local
     image: itzcrazykns1337/vane:slim-latest
@@ -61,22 +61,6 @@ services:
       - ./tdarr/logs:/app/logs
       - /data/media:/media
       - /data/tdarr-cache:/temp
-
-  sillytavern:
-    image: ghcr.io/sillytavern/sillytavern:latest
-    container_name: sillytavern
-    restart: unless-stopped
-    ports: ["8000:8000"]
-    environment:
-      - TZ=Europe/Lisbon
-      - SILLYTAVERN_LISTEN=true
-      - SILLYTAVERN_WHITELISTMODE=true
-      - SILLYTAVERN_WHITELIST=["127.0.0.1","::1","192.168.1.0/24","10.10.0.0/16","172.16.0.0/12"]
-    volumes:
-      - ./sillytavern/config:/home/node/app/config
-      - ./sillytavern/data:/home/node/app/data
-      - ./sillytavern/plugins:/home/node/app/plugins
-      - ./sillytavern/extensions:/home/node/app/public/scripts/extensions/third-party
 
   kokoro:                     # voz (TTS) compatível com a API da OpenAI
     image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
