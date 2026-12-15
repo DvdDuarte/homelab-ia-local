@@ -81,7 +81,7 @@ echo 2147483648 > /sys/module/zfs/parameters/zfs_arc_max   # aplica já
 
 ## 5.5 Manutenção
 
-O Proxmox já agenda um **scrub** mensal, que lê tudo e corrige erros silenciosos (`cat /etc/cron.d/zfsutils-linux`). Para receberes um email se um disco falhar, configura **Datacenter → Notifications** no Proxmox. A saúde de cada disco ao longo do tempo está no Scrutiny ([capítulo 18](18-monitorizacao.html)).
+O Proxmox já agenda um **scrub** mensal, que lê tudo e corrige erros silenciosos (`cat /etc/cron.d/zfsutils-linux`). Para receberes um email se um disco falhar, configura **Datacenter → Notifications** no Proxmox. A saúde de cada disco ao longo do tempo está no Scrutiny ([capítulo 19](19-monitorizacao.html)).
 
 ```bash
 zpool status -x        # "all pools are healthy"

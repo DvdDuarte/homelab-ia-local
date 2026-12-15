@@ -94,7 +94,7 @@ curl -Lo /var/lib/vz/template/cloud/ubuntu-26.04-cloudimg.img \
   https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img
 ```
 
-Opções comuns às duas VMs de IA (detalhe nos capítulos [8](08-imagens.html) e [10](10-llm.html)):
+Opções comuns às duas VMs de IA (detalhe nos capítulos [8](08-imagens.html) e [11](11-llm.html)):
 
 | Opção | Porquê |
 |-------|--------|
@@ -120,4 +120,4 @@ Os serviços correm em contentores LXC (Debian 13), que partilham o kernel do ho
 pveam update && pveam download local debian-13-standard_13.6-1_amd64.tar.zst
 ```
 
-Os contentores são **sem privilégios** (`--unprivileged 1`): o utilizador `1000` dentro do contentor é o `101000` no host. Por isso as pastas do pool partilhadas com eles pertencem a `101000`. Os detalhes do contentor de serviços estão no [capítulo 14](14-contentor-servicos.html), e os do PBS no [capítulo 6](06-backups.html).
+Os contentores são **sem privilégios** (`--unprivileged 1`): o utilizador `1000` dentro do contentor é o `101000` no host. Por isso as pastas do pool partilhadas com eles pertencem a `101000`. Os detalhes do contentor de serviços estão no [capítulo 15](15-contentor-servicos.html), e os do PBS no [capítulo 6](06-backups.html).

@@ -1,9 +1,9 @@
 ---
-title: 9. LoRA com a tua cara
-nav_order: 10
+title: 10. LoRA com a tua cara
+nav_order: 11
 ---
 
-# 9. Criar uma LoRA com a tua cara
+# 10. Criar uma LoRA com a tua cara
 
 Uma **LoRA** é um pequeno ficheiro (~80 MB) que ensina ao Z-Image Turbo como é uma pessoa. Depois de treinada, escreves a **palavra-gatilho** no prompt e o modelo gera essa pessoa em qualquer cena. A mesma LoRA funciona no workflow normal e no NSFW.
 
@@ -17,7 +17,7 @@ Uma **LoRA** é um pequeno ficheiro (~80 MB) que ensina ao Z-Image Turbo como é
 | Memória | ~8 GB de VRAM a 512/768 px (o codificador de texto fica na RAM) |
 | Resultado | `~/ComfyUI/models/loras/<nome>.safetensors` |
 
-## 9.1 Preparar as fotos (a parte mais importante)
+## 10.1 Preparar as fotos (a parte mais importante)
 
 A qualidade da LoRA depende quase só das fotos. Junta **25 a 40 fotos** tuas:
 
@@ -38,7 +38,7 @@ Se não escreveres legendas, o script cria `photo of <gatilho>` em cada uma. Fun
 
 **Palavra-gatilho:** uma palavra inventada que não exista, por exemplo `sl3iman`. Não uses o teu nome real nem palavras comuns como `man`.
 
-## 9.2 Instalar o ai-toolkit (uma vez)
+## 10.2 Instalar o ai-toolkit (uma vez)
 
 Na VM do ComfyUI:
 
@@ -96,7 +96,7 @@ O modelo de configuração (`zimage-lora.template.yaml`) já traz o resto do que
 | `cache_text_embeddings` | `true` | As legendas são codificadas uma vez e guardadas em disco |
 | `skip_first_sample` | `true` | Não gera amostras antes de começar |
 
-## 9.3 Enviar as fotos para a VM
+## 10.3 Enviar as fotos para a VM
 
 Do PC (PowerShell), com as fotos numa pasta `fotos`:
 
@@ -105,7 +105,7 @@ ssh comfyui mkdir -p lora/eu/fotos
 scp .\fotos\* comfyui:lora/eu/fotos/
 ```
 
-## 9.4 Treinar
+## 10.4 Treinar
 
 ```bash
 gpu-switch comfyui          # no host, se a GPU estiver no LLM
@@ -123,7 +123,7 @@ Se a ligação SSH cair o treino pára, por isso corre-o dentro de `tmux` (`tmux
 
 A cada 500 passos o ai-toolkit grava um *checkpoint* e gera 3 imagens de teste em `~/lora/output/eu/samples`. Compara-as: se aos 2000 passos já estás parecido e aos 2500 as imagens ficam "plastificadas" ou sempre com a mesma pose, usa o *checkpoint* anterior (copia-o para `models/loras`).
 
-## 9.5 Usar no ComfyUI
+## 10.5 Usar no ComfyUI
 
 ### Com os workflows prontos
 
@@ -143,12 +143,12 @@ Arrasta o ficheiro para a janela do ComfyUI. Depois, no nó **LoraLoaderModelOnl
 
 Com o modelo NSFW, se a cara ficar menos parecida, sobe a força da LoRA para 1,1 ou 1,2.
 
-## 9.6 Problemas comuns
+## 10.6 Problemas comuns
 
 | Sintoma | Solução |
 |---------|---------|
-| `CUDA out of memory` | Confirma que o ComfyUI parou (`systemctl status comfyui`), que aplicaste o ajuste de 9.2 e que usas o modelo de configuração deste repositório. |
-| `Killed` (código 137) | Falta swap na VM (ver 9.2). |
+| `CUDA out of memory` | Confirma que o ComfyUI parou (`systemctl status comfyui`), que aplicaste o ajuste de 10.2 e que usas o modelo de configuração deste repositório. |
+| `Killed` (código 137) | Falta swap na VM (ver 10.2). |
 | `Couldn't swap QLinear.weight` | Não uses `unload_text_encoder: true` com o modelo quantizado: usa `layer_offloading` como no modelo de configuração. |
 | Não se parece contigo | Mais fotos de cara, legendas melhores, ou mais passos (3000). |
 | Fica sempre com a mesma roupa ou fundo | As fotos são muito parecidas entre si. Varia mais e descreve a roupa nas legendas. |

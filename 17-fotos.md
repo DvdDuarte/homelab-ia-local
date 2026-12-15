@@ -1,9 +1,9 @@
 ---
-title: 16. Fotos (Immich)
-nav_order: 17
+title: 17. Fotos (Immich)
+nav_order: 18
 ---
 
-# 16. Fotos: Immich
+# 17. Fotos: Immich
 
 O [Immich](https://immich.app) é um "Google Fotos" próprio: faz backup automático das fotos e vídeos do telemóvel, organiza-os por data e local, reconhece caras e pesquisa por descrição ("praia ao pôr do sol").
 
@@ -14,7 +14,7 @@ O [Immich](https://immich.app) é um "Google Fotos" próprio: faz backup automá
 | Fotos | `/data/photos/immich` = dataset `tank/photos` no pool RAIDZ2 |
 | Base de dados | `/opt/stack/immich/postgres`, no SSD |
 
-## 16.1 Instalar
+## 17.1 Instalar
 
 Usa o `docker-compose.yml` oficial da [última versão](https://github.com/immich-app/immich/releases/latest), com estas mudanças no `.env`:
 
@@ -33,13 +33,13 @@ E ativa a aceleração da GPU Intel (descomenta os blocos `extends` no compose):
 cd /opt/stack/immich && docker-compose up -d
 ```
 
-## 16.2 Usar
+## 17.2 Usar
 
 1. Abre `http://10.10.20.120:2283` e cria a conta de administrador.
 2. No telemóvel instala a app **Immich**, servidor `http://10.10.20.120:2283`, e ativa o **backup automático**.
 3. **Administração → Trabalhos:** o reconhecimento facial e a pesquisa inteligente correm na GPU Intel.
 
-## 16.3 Proteger as fotos
+## 17.3 Proteger as fotos
 
 As fotos são o único dado **insubstituível** do servidor. O RAIDZ2 protege contra discos avariados e os snapshots ZFS contra apagar por engano ([capítulo 5](05-discos.html)), mas o backup diário do PBS **não** inclui as fotos. Faz uma cópia fora de casa ([capítulo 6.5](06-backups.html)).
 

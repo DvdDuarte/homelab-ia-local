@@ -88,9 +88,9 @@ O atalho **Homelab** abre os túneis e a página `http://localhost:8099/links`; 
 |---------|----------|----------|
 | Proxmox | `https://192.168.1.245:8006` | [2](02-proxmox.html) |
 | Proxmox Backup Server | `https://10.10.20.130:8007` | [6](06-backups.html) |
-| Homepage | `http://10.10.20.120:3000` | [17](17-homepage.html) |
+| Homepage | `http://10.10.20.120:3000` | [18](18-homepage.html) |
 | Painel da GPU | `http://10.10.20.120:8099` | [7](07-gpu.html) |
 | ComfyUI / Fooocus | `http://10.10.20.101:8188` / `:7865` | [8](08-imagens.html) |
-| Open WebUI / API do LLM | `http://10.10.20.102:3000` / `:8080/v1` | [10](10-llm.html), [11](11-chat-pesquisa.html) |
-| Tabby | `http://10.10.20.102:8070` | [12](12-programacao.html) |
-| Restantes serviços | `http://10.10.20.120:<porta>` | tabela do [capítulo 14](14-contentor-servicos.html) |
+| Open WebUI / API do LLM | `http://10.10.20.102:3000` / `:8080/v1` | [11](11-llm.html), [12](12-chat-pesquisa.html) |
+| Tabby | `http://10.10.20.102:8070` | [13](13-programacao.html) |
+| Restantes serviços | `http://10.10.20.120:<porta>` | tabela do [capítulo 15](15-contentor-servicos.html) |

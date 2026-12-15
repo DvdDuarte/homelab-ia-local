@@ -1,9 +1,9 @@
 ---
-title: 15. Filmes e séries
-nav_order: 16
+title: 16. Filmes e séries
+nav_order: 17
 ---
 
-# 15. Filmes e séries: Jellyfin e a "arr suite"
+# 16. Filmes e séries: Jellyfin e a "arr suite"
 
 | Serviço | Porta | Para quê |
 |---------|-------|----------|
@@ -20,7 +20,14 @@ Todos no contentor `media`: os primeiros em [`/opt/stack/media`](https://github.
 
 > **Uso legal:** a arr suite é só automação. Usa-a com conteúdo que tens direito a descarregar: domínio público, licenças livres, ou cópias das tuas próprias compras, conforme a lei do teu país.
 
-## 15.1 Como as peças encaixam
+
+## Como pedir um filme ou uma série
+
+Os pedidos fazem-se no **Seerr** (`http://10.10.20.120:5055`), não no Jellyfin nem no Sonarr/Radarr. Entras com a conta do Jellyfin, procuras o título e carregas em **Pedir**. O resto é automático: o Seerr passa o pedido ao Radarr (filmes) ou ao Sonarr (séries), que o procuram pelo Prowlarr e o mandam descarregar no qBittorrent; no fim o ficheiro vai para a biblioteca, o Bazarr junta as legendas e o filme aparece no Jellyfin.
+
+O Jellyfin só **mostra** o que já está na biblioteca. O Sonarr e o Radarr também aceitam pedidos diretos (*Add New*), mas o Seerr é mais simples e é o que as outras pessoas da casa devem usar.
+
+## 16.1 Como as peças encaixam
 
 ```
 Seerr ──pedido──► Sonarr/Radarr ──pesquisa──► Prowlarr ──► indexadores
@@ -43,7 +50,7 @@ As pastas são iguais dentro de todos os contentores:
 
 `torrents` e `media` estão no mesmo dataset ZFS para os *hardlinks* funcionarem ([capítulo 5.3](05-discos.html)).
 
-## 15.2 Jellyfin
+## 16.2 Jellyfin
 
 ```bash
 cd /opt/stack/media && docker-compose up -d
@@ -61,7 +68,7 @@ docker exec jellyfin /usr/lib/jellyfin-ffmpeg/vainfo --display drm --device /dev
 
 **Apps:** Jellyfin para Android/iOS, Android TV, LG/Samsung, ou **Findroid**/**Swiftfin**. Servidor: `http://10.10.20.120:8096`.
 
-## 15.3 qBittorrent, Prowlarr, Sonarr, Radarr e Bazarr
+## 16.3 qBittorrent, Prowlarr, Sonarr, Radarr e Bazarr
 
 Já estão ligados entre si. Para os fazer de raiz:
 
@@ -82,7 +89,7 @@ Na primeira visita, Sonarr, Radarr, Prowlarr e Bazarr pedem utilizador e passwor
 
 > Falta adicionares **indexadores no Prowlarr**: sem eles, os pedidos ficam à espera.
 
-## 15.4 Seerr (pedidos)
+## 16.4 Seerr (pedidos)
 
 Já configurado com a conta de administrador do Jellyfin, as bibliotecas Filmes e Séries, o Sonarr e o Radarr com o perfil HD-1080p, e idioma e região de Portugal.
 
@@ -92,7 +99,7 @@ Fluxo: pedes um filme no Seerr → o Radarr procura-o pelo Prowlarr → o qBitto
 
 Para o refazer de raiz: abre o Seerr, escolhe **Jellyfin** (URL `http://jellyfin:8096`), entra com a conta do Jellyfin, sincroniza as bibliotecas e junta em **Services** o Sonarr (`sonarr`, 8989) e o Radarr (`radarr`, 7878).
 
-## 15.5 Tdarr: poupar espaço com HEVC
+## 16.5 Tdarr: poupar espaço com HEVC
 
 O Tdarr percorre a biblioteca e reconverte cada ficheiro segundo regras (*flows*). Passar H.264 para **HEVC** poupa normalmente **40 a 50 %** sem perda visível, e com a GPU Intel não carrega o CPU.
 

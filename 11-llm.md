@@ -1,21 +1,21 @@
 ---
-title: 10. LLM (Qwen4)
-nav_order: 11
+title: 11. LLM (Qwen4)
+nav_order: 12
 ---
 
-# 10. LLM local: VM 101 com o Qwen4
+# 11. LLM local: VM 101 com o Qwen4
 
 | | |
 |---|---|
 | VM | 101 `llm-coder`, `10.10.20.102`, 4 cores, 20 GB de RAM, disco de 120 GB |
 | Motor | **llama.cpp** (`llama-server`), API compatível com a OpenAI em `:8080/v1` |
 | Modelo | **Qwen4-35B-A3B Heretic** (sem censura), nome curto `qwen4` |
-| Interface | **Open WebUI** em `:3000` ([capítulo 11](11-chat-pesquisa.html)) |
+| Interface | **Open WebUI** em `:3000` ([capítulo 12](12-chat-pesquisa.html)) |
 | Velocidade | ~10 *tokens*/s, contexto de 32 mil *tokens* |
 
 Antes de usar: `gpu-switch llm` ([capítulo 7](07-gpu.html)) e espera 2 a 3 minutos pelo modelo.
 
-## 10.1 Porquê este modelo
+## 11.1 Porquê este modelo
 
 | Ficheiro ([synthetic0x/Qwen4-35B-A3B-Heretic-GGUF](https://huggingface.co/synthetic0x/Qwen4-35B-A3B-Heretic-GGUF)) | Tamanho |
 |----------|---------|
@@ -28,7 +28,7 @@ Antes de usar: `gpu-switch llm` ([capítulo 7](07-gpu.html)) e espera 2 a 3 minu
 - **SMX3_XL** é uma quantização mista feita para "pouca VRAM + RAM". O Q4_K_M (33,5 GB) não cabe.
 - Alternativas: o oficial `unsloth/Qwen4-35B-A3B-GGUF` (com censura) ou `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF`.
 
-## 10.2 Criar a VM (no host)
+## 11.2 Criar a VM (no host)
 
 Igual à do ComfyUI ([capítulo 8.1](08-imagens.html#81-criar-a-vm-no-host)), com estas diferenças:
 
@@ -41,7 +41,7 @@ qm set $ID --ide2 local-lvm:cloudinit --ciuser sleiman --sshkeys /root/minha_cha
 qm set $ID --hostpci0 0000:02:00,pcie=1
 ```
 
-## 10.3 Driver NVIDIA e CUDA
+## 11.3 Driver NVIDIA e CUDA
 
 ```bash
 sudo apt update
@@ -54,7 +54,7 @@ nvidia-smi && /usr/local/cuda/bin/nvcc --version
 
 > Se instalares o driver com a VM **sem** GPU, o `ubuntu-drivers install` não instala nada. Instala explicitamente `linux-modules-nvidia-620-server-open-generic nvidia-headless-no-dkms-620-server-open nvidia-utils-620-server` e reinicia.
 
-## 10.4 Compilar o llama.cpp
+## 11.4 Compilar o llama.cpp
 
 ```bash
 git clone --depth 1 https://github.com/ggml-org/llama.cpp ~/llama.cpp
@@ -67,7 +67,7 @@ cmake --build build -j4 --target llama-server llama-cli llama-bench
 
 Demora 20 a 30 min. Para atualizar: `git pull` e repetir o `cmake --build`.
 
-## 10.5 Descarregar o modelo
+## 11.5 Descarregar o modelo
 
 ```bash
 mkdir -p ~/models && cd ~/models
@@ -77,7 +77,7 @@ aria2c       -o Qwen4-35B-A3B-Heretic-V2-DenseOnly.gguf   $B/Qwen4-35B-A3B-Heret
 aria2c       -o mmproj-Qwen4-35B-A3B-Heretic-BF16.gguf    $B/mmproj-Qwen4-35B-A3B-Heretic-BF16.gguf
 ```
 
-## 10.6 Serviço `llama-server`
+## 11.6 Serviço `llama-server`
 
 `/etc/systemd/system/llama-server.service`:
 
@@ -126,13 +126,13 @@ curl -s localhost:8080/v1/chat/completions -H "Content-Type: application/json" \
   -d '{"model":"qwen4","messages":[{"role":"user","content":"Escreve uma função Python que inverte uma string."}],"reasoning_effort":"low"}'
 ```
 
-## 10.7 Quem usa este modelo
+## 11.7 Quem usa este modelo
 
 Qualquer programa que fale a API da OpenAI pode usar `http://10.10.20.102:8080/v1` com o modelo `qwen4` e uma chave qualquer:
 
 | Programa | Capítulo |
 |----------|----------|
-| Open WebUI, Vane, AnythingLLM | [11](11-chat-pesquisa.html) |
-| VS Code (Continue, Cline), Tabby, aider | [12](12-programacao.html) |
+| Open WebUI, Vane, AnythingLLM | [12](12-chat-pesquisa.html) |
+| VS Code (Continue, Cline), Tabby, aider | [13](13-programacao.html) |
 
 Todos precisam da VM ligada: com a GPU no ComfyUI, dão erro de ligação.

@@ -26,30 +26,31 @@ Um capítulo por tema. Começa pela visão geral; depois vai direto ao tema que 
 |---|----------|-----------|
 | 7 | [Partilhar a GPU](07-gpu.html) | Trocar a RTX 3060 entre imagens e LLM, painel, proteção de RAM |
 | 8 | [Imagens](08-imagens.html) | VM do ComfyUI, Z-Image Turbo, workflows, Fooocus |
-| 9 | [LoRA com a tua cara](09-lora.html) | Treinar o modelo de imagem com fotos tuas |
-| 10 | [LLM](10-llm.html) | VM do LLM, Qwen4 Heretic, llama.cpp |
-| 11 | [Chat, documentos e pesquisa](11-chat-pesquisa.html) | Open WebUI, RAG, AnythingLLM, SearXNG, Vane |
-| 12 | [Programar](12-programacao.html) | VS Code (Continue, Cline), Tabby |
-| 13 | [Voz](13-voz.html) | Kokoro (texto → voz) e Whisper (voz → texto) |
+| 9 | [Vídeo e modelos 3D](09-video-3d.html) | Pixal3D, TRELLIS.2, LTX-2 e Wan 2.2 no ComfyUI (ainda por instalar) |
+| 10 | [LoRA com a tua cara](10-lora.html) | Treinar o modelo de imagem com fotos tuas |
+| 11 | [LLM](11-llm.html) | VM do LLM, Qwen4 Heretic, llama.cpp |
+| 12 | [Chat, documentos e pesquisa](12-chat-pesquisa.html) | Open WebUI, RAG, AnythingLLM, SearXNG, Vane |
+| 13 | [Programar](13-programacao.html) | VS Code (Continue, Cline), Tabby |
+| 14 | [Voz](14-voz.html) | Kokoro (texto → voz) e Whisper (voz → texto) |
 
 ## Serviços da casa
 
 | | Capítulo | O que tem |
 |---|----------|-----------|
-| 14 | [Contentor dos serviços](14-contentor-servicos.html) | Como estão organizados, portas, memória, atualizar |
-| 15 | [Filmes e séries](15-multimedia.html) | Jellyfin, Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, Seerr, Tdarr |
-| 16 | [Fotos](16-fotos.html) | Immich |
-| 17 | [Homepage](17-homepage.html) | A página inicial com tudo |
-| 18 | [Monitorização](18-monitorizacao.html) | Beszel, Scrutiny, Uptime Kuma |
-| 19 | [Casa, carro e hobbies](19-casa.html) | HomeBox, InvenTree, Spoolman, LubeLogger, Ghostfolio, Monica |
-| 20 | [Ferramentas](20-ferramentas.html) | IT-Tools, CyberChef, Stirling-PDF, NetBox |
+| 15 | [Contentor dos serviços](15-contentor-servicos.html) | Como estão organizados, portas, memória, atualizar |
+| 16 | [Filmes e séries](16-multimedia.html) | Jellyfin, Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, Seerr, Tdarr |
+| 17 | [Fotos](17-fotos.html) | Immich |
+| 18 | [Homepage](18-homepage.html) | A página inicial com tudo |
+| 19 | [Monitorização](19-monitorizacao.html) | Beszel, Scrutiny, Uptime Kuma |
+| 20 | [Casa, carro e hobbies](20-casa.html) | HomeBox, InvenTree, Spoolman, LubeLogger, Ghostfolio, Monica |
+| 21 | [Ferramentas](21-ferramentas.html) | IT-Tools, CyberChef, Stirling-PDF, NetBox |
 
 ## Manutenção
 
 | | Capítulo | O que tem |
 |---|----------|-----------|
-| 21 | [Problemas e soluções](21-problemas.html) | Tudo o que já correu mal e como se resolveu |
-| 22 | [Próximos passos](22-proximos-passos.html) | O que falta fazer e serviços que valem a pena |
+| 22 | [Problemas e soluções](22-problemas.html) | Tudo o que já correu mal e como se resolveu |
+| 23 | [Próximos passos](23-proximos-passos.html) | O que falta fazer e serviços que valem a pena |
 
 ## Num relance
 

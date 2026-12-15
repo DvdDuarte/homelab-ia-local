@@ -62,4 +62,4 @@ Uma vez, ligar a VM do LLM (então com 22 GB) com todos os serviços a correr es
 - As duas VMs têm **20 GB** (`qm set 101 --memory 20480`). O LLM continua a carregar, porque grande parte do modelo fica na VRAM.
 - O painel **recusa ligar uma VM** se o host não tiver a RAM dela mais 1,5 GB livres, e mostra o erro em vez de arrancar.
 
-Se o servidor deixar de responder depois de ligar uma VM, espera um pouco e desliga-a pela consola (`qm shutdown 101`). Mais RAM resolve isto de vez ([capítulo 22](22-proximos-passos.html)).
+Se o servidor deixar de responder depois de ligar uma VM, espera um pouco e desliga-a pela consola (`qm shutdown 101`). Mais RAM resolve isto de vez ([capítulo 23](23-proximos-passos.html)).

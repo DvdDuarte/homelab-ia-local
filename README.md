@@ -4,7 +4,7 @@ Manual (em português) de um servidor caseiro em **Proxmox**: IA 100 % local e s
 
 📖 **Lê o manual em:** https://dvdduarte.github.io/homelab-ia-local/
 
-Um capítulo por tema, em quatro partes: **Base** (Proxmox, rede, acesso, discos, backups), **IA** (GPU, imagens, LoRA, LLM, chat, programação, voz), **Serviços** (filmes, fotos, homepage, monitorização, casa, ferramentas) e **Manutenção** (problemas e próximos passos).
+Um capítulo por tema, em quatro partes: **Base** (Proxmox, rede, acesso, discos, backups), **IA** (GPU, imagens, vídeo e 3D, LoRA, LLM, chat, programação, voz), **Serviços** (filmes, fotos, homepage, monitorização, casa, ferramentas) e **Manutenção** (problemas e próximos passos).
 
 - `ferramentas/`: ficheiros de configuração (docker-compose, scripts do host, painel da GPU, app Android, atalhos do PC). Sem segredos: esses ficam nos `.env` do servidor.
 - `workflows/`: workflows do ComfyUI em formato API (arrasta-os para a interface).

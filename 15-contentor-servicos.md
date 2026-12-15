@@ -1,9 +1,9 @@
 ---
-title: 14. Contentor dos serviços
-nav_order: 15
+title: 15. Contentor dos serviços
+nav_order: 16
 ---
 
-# 14. O contentor dos serviços (CT 120 `media`)
+# 15. O contentor dos serviços (CT 120 `media`)
 
 Todos os serviços que não precisam da RTX 3060 correm em **Docker** num único contentor LXC, `media` (`10.10.20.120`). Um LXC partilha o kernel do host, por isso gasta muito menos RAM do que uma VM, e pode usar a **GPU Intel** (Quick Sync) para converter vídeo e para o reconhecimento de fotos.
 
@@ -14,7 +14,7 @@ Todos os serviços que não precisam da RTX 3060 correm em **Docker** num único
 | Dados | `/data` = `/tank/data` (filmes, séries, downloads), `/data/photos` = `/tank/photos` |
 | Configurações | `/opt/stack/<grupo>/`, uma pasta com um `docker-compose.yml` por grupo |
 
-## 14.1 Criar o contentor
+## 15.1 Criar o contentor
 
 No host:
 
@@ -39,24 +39,24 @@ apt install -y docker.io docker-compose vainfo
 useradd -u 1000 -M -s /usr/sbin/nologin media
 ```
 
-## 14.2 Organização
+## 15.2 Organização
 
 | Pasta em `/opt/stack` | Serviços | Capítulo |
 |-----------------------|----------|----------|
-| `media` | Jellyfin, qBittorrent, Prowlarr, FlareSolverr, Sonarr, Radarr, Bazarr, Seerr | [15](15-multimedia.html) |
-| `immich` | Immich (servidor, ML, Postgres, Redis) | [16](16-fotos.html) |
-| `homepage` | Homepage, painel da GPU, `jf-compat` | [17](17-homepage.html), [7](07-gpu.html) |
-| `monitor` | Beszel, Scrutiny, Uptime Kuma | [18](18-monitorizacao.html) |
-| `searxng` | SearXNG + Valkey | [11](11-chat-pesquisa.html) |
-| `extras` | Vane, Kokoro, HomeBox, LubeLogger, Tdarr, Spoolman | 11, 13, 15, 19 |
-| `apps` | Ghostfolio, Monica, Stirling-PDF, AnythingLLM, Whisper | 11, 13, 19, 20 |
-| `inventree` | InvenTree | [19](19-casa.html) |
-| `netbox` | NetBox | [20](20-ferramentas.html) |
-| `tools` | IT-Tools, CyberChef | [20](20-ferramentas.html) |
+| `media` | Jellyfin, qBittorrent, Prowlarr, FlareSolverr, Sonarr, Radarr, Bazarr, Seerr | [16](16-multimedia.html) |
+| `immich` | Immich (servidor, ML, Postgres, Redis) | [17](17-fotos.html) |
+| `homepage` | Homepage, painel da GPU, `jf-compat` | [18](18-homepage.html), [7](07-gpu.html) |
+| `monitor` | Beszel, Scrutiny, Uptime Kuma | [19](19-monitorizacao.html) |
+| `searxng` | SearXNG + Valkey | [12](12-chat-pesquisa.html) |
+| `extras` | Vane, Kokoro, HomeBox, LubeLogger, Tdarr, Spoolman | 12, 14, 16, 20 |
+| `apps` | Ghostfolio, Monica, Stirling-PDF, AnythingLLM, Whisper | 12, 14, 20, 21 |
+| `inventree` | InvenTree | [20](20-casa.html) |
+| `netbox` | NetBox | [21](21-ferramentas.html) |
+| `tools` | IT-Tools, CyberChef | [21](21-ferramentas.html) |
 
 Os `docker-compose.yml` estão em [`ferramentas/`](https://github.com/DvdDuarte/homelab-ia-local/tree/main/ferramentas). Os segredos (passwords de bases de dados, chaves de API) ficam num `.env` ao lado de cada compose, com `chmod 600`, e nunca vão para o git.
 
-## 14.3 Portas
+## 15.3 Portas
 
 | Porta | Serviço | Porta | Serviço |
 |-------|---------|-------|---------|
@@ -76,7 +76,7 @@ Os `docker-compose.yml` estão em [`ferramentas/`](https://github.com/DvdDuarte/
 | 8880 | Kokoro | 8888 | SearXNG |
 | 8989 | Sonarr | 9696 | Prowlarr |
 
-## 14.4 Memória e disco
+## 15.4 Memória e disco
 
 Os 8 GB chegam para tudo, com o Immich e o Tdarr como maiores consumidores. Os serviços mais pesados que entraram por último (InvenTree e NetBox, cada um com Postgres e Redis) obrigaram a subir de 6 para 8 GB.
 
@@ -89,7 +89,7 @@ docker system df                # dentro do contentor: o que ocupa espaço
 
 Antes de juntar mais serviços, vê a RAM do host (`free -h`) e do contentor (Beszel). Ver também o [capítulo 7.3](07-gpu.html).
 
-## 14.5 Atualizar
+## 15.5 Atualizar
 
 Uma pasta de cada vez:
 

@@ -37,7 +37,8 @@ services:
     environment:
       - APP_KEY=${MONICA_APP_KEY}
       - APP_URL=http://10.10.20.120:8085
-      - APP_ENV=production
+      - APP_ENV=local   # em production o Monica força https e o site fica inacessível por http
+      - APP_DEBUG=false
       - APP_TRUSTED_PROXIES=*
       - DB_HOST=monica-db
       - DB_DATABASE=monica

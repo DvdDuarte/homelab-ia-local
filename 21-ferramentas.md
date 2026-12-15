@@ -1,9 +1,9 @@
 ---
-title: 20. Ferramentas
-nav_order: 21
+title: 21. Ferramentas
+nav_order: 22
 ---
 
-# 20. Ferramentas: utilitários, PDFs e documentação da rede
+# 21. Ferramentas: utilitários, PDFs e documentação da rede
 
 | Serviço | Endereço | Para quê |
 |---------|----------|----------|
@@ -14,7 +14,7 @@ nav_order: 21
 
 O que colas nestas ferramentas não sai da tua rede.
 
-## 20.1 IT-Tools e CyberChef
+## 21.1 IT-Tools e CyberChef
 
 [`/opt/stack/tools/docker-compose.yml`](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/tools/docker-compose.yml):
 
@@ -32,11 +32,11 @@ services:
     ports: ["8083:8080"]   # a imagem do CyberChef escuta na 8080, não na 80
 ```
 
-## 20.2 Stirling-PDF
+## 21.2 Stirling-PDF
 
-Em `/opt/stack/apps`. Sem login, interface em português, tudo processado no servidor. Útil também para fazer OCR a PDFs digitalizados antes de os dar ao RAG ([capítulo 11](11-chat-pesquisa.html)).
+Em `/opt/stack/apps`. Sem login, interface em português, tudo processado no servidor. Útil também para fazer OCR a PDFs digitalizados antes de os dar ao RAG ([capítulo 12](12-chat-pesquisa.html)).
 
-## 20.3 NetBox
+## 21.3 NetBox
 
 Instalado a partir do repositório oficial `netbox-docker` (ramo `release`) em `/opt/stack/netbox`. Utilizador `admin`, password no `credenciais-servicos.txt`.
 

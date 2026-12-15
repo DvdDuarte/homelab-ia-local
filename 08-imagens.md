@@ -128,7 +128,7 @@ Os workflows prontos estão na pasta [`workflows/`](https://github.com/DvdDuarte
 |----------|-------|
 | `z-image-turbo.api.json` | Modelo base |
 | `z-image-turbo-nsfw.api.json` | Versão NSFW + codificador sem censura (nós GGUF) |
-| `z-image-turbo-lora.api.json`, `z-image-turbo-nsfw-lora.api.json` | Os mesmos, com uma LoRA tua ([capítulo 9](09-lora.html)) |
+| `z-image-turbo-lora.api.json`, `z-image-turbo-nsfw-lora.api.json` | Os mesmos, com uma LoRA tua ([capítulo 10](10-lora.html)) |
 
 Parâmetros que funcionam bem:
 

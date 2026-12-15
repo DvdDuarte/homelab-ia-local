@@ -1,11 +1,11 @@
 ---
-title: 11. Chat, documentos e pesquisa
-nav_order: 12
+title: 12. Chat, documentos e pesquisa
+nav_order: 13
 ---
 
-# 11. Conversar com o LLM: chat, documentos e pesquisa na web
+# 12. Conversar com o LLM: chat, documentos e pesquisa na web
 
-Três interfaces usam o Qwen4 ([capítulo 10](10-llm.html)), cada uma para um uso:
+Três interfaces usam o Qwen4 ([capítulo 11](11-llm.html)), cada uma para um uso:
 
 | Interface | Endereço | Melhor para |
 |-----------|----------|-------------|
@@ -15,7 +15,7 @@ Três interfaces usam o Qwen4 ([capítulo 10](10-llm.html)), cada uma para um us
 
 A pesquisa na web das três passa pelo **SearXNG** (11.4). Todas precisam da VM do LLM ligada.
 
-## 11.1 Open WebUI
+## 12.1 Open WebUI
 
 Corre em Docker na própria VM do LLM e fala com o `llama-server` por `127.0.0.1:8080`:
 
@@ -34,14 +34,14 @@ sudo docker run -d --name open-webui --network host --restart unless-stopped \
 
 - **Settings → General → System Prompt:** personalidade e regras do assistente.
 - **Reasoning effort** `low` ou `medium` para respostas rápidas; em `high` pensa muito antes de responder.
-- **Voz:** carrega no altifalante por baixo de uma resposta, ou ativa *Settings → Audio → Auto-playback* ([capítulo 13](13-voz.html)).
+- **Voz:** carrega no altifalante por baixo de uma resposta, ou ativa *Settings → Audio → Auto-playback* ([capítulo 14](14-voz.html)).
 - **Imagens:** arrasta uma imagem ou screenshot para o chat e pergunta sobre ela.
 - **Backup das conversas:** `sudo docker run --rm -v open-webui:/d -v $PWD:/b alpine tar czf /b/openwebui.tgz -C /d .`
 - **Atualizar:** `sudo docker pull ghcr.io/open-webui/open-webui:main && sudo docker rm -f open-webui` e repetir o `docker run`.
 
 > As definições do Open WebUI ficam na base de dados dele e sobrepõem-se às variáveis de ambiente. Se mudares uma variável e nada acontecer, muda-a no *Admin Panel*.
 
-## 11.2 Conversar com os teus documentos (RAG)
+## 12.2 Conversar com os teus documentos (RAG)
 
 O Qwen4 só sabe o que aprendeu no treino e o que está na conversa, e o contexto (~50 páginas) não chega para uma pasta de PDFs. O **RAG** resolve isso em dois tempos:
 
@@ -72,15 +72,15 @@ Bom para documentação técnica, manuais, contratos e faturas ("quando acaba a 
 - **Coleção permanente:** *Workspace → Knowledge → +*, arrasta os ficheiros e, num chat, escreve `#` e escolhe a coleção. As respostas mostram as **citações** por baixo.
 - **Assistente com conhecimento fixo:** *Workspace → Models → +* junta o `qwen4`, um *system prompt* e uma coleção, por exemplo "Assistente do Homelab".
 
-Dicas: pergunta com as palavras que estão nos documentos; coleções pequenas e temáticas funcionam melhor; PDFs digitalizados precisam de OCR (*Content Extraction Engine*, ou passa-os antes pelo Stirling-PDF, [capítulo 20](20-ferramentas.html)). Se a resposta falhar, abre as citações: se os excertos certos não aparecem, sobe o Top K; se aparecem e a resposta está errada, o problema é do modelo.
+Dicas: pergunta com as palavras que estão nos documentos; coleções pequenas e temáticas funcionam melhor; PDFs digitalizados precisam de OCR (*Content Extraction Engine*, ou passa-os antes pelo Stirling-PDF, [capítulo 21](21-ferramentas.html)). Se a resposta falhar, abre as citações: se os excertos certos não aparecem, sobe o Top K; se aparecem e a resposta está errada, o problema é do modelo.
 
-## 11.3 AnythingLLM
+## 12.3 AnythingLLM
 
 Alternativa ao RAG do Open WebUI, organizada por **Workspaces**: cria um, arrasta PDFs, Word ou páginas web, e pergunta. As respostas citam os excertos.
 
 Corre no contentor `media` (`/opt/stack/apps`) e já vem configurado por variáveis de ambiente: LLM `generic-openai` → `http://10.10.20.102:8080/v1` (modelo `qwen4`), embeddings nativos, base vetorial LanceDB, voz pelo Kokoro e telemetria desligada. Para pedir password: *Settings → Security*.
 
-## 11.4 SearXNG: pesquisa na web privada
+## 12.4 SearXNG: pesquisa na web privada
 
 O [SearXNG](https://docs.searxng.org) envia a pesquisa a vários motores (Google, Bing, DuckDuckGo, Wikipedia, GitHub…), junta os resultados e devolve-os sem anúncios nem rastreio. Os motores veem o pedido a sair do servidor, não do teu browser.
 
@@ -104,7 +104,7 @@ valkey:
 
 **No Open WebUI** (*Admin Panel → Settings → Web Search*): ligado, engine `searxng`, URL `http://10.10.20.120:8888/search?q=<query>&format=json`, 5 resultados. No chat, ativa **Web Search** no **+** por baixo da caixa de mensagem. Bom para notícias, documentação recente e preços; para conhecimento geral é mais rápido sem.
 
-## 11.5 Vane: um "Perplexity" local
+## 12.5 Vane: um "Perplexity" local
 
 O Vane (antes **Perplexica**) faz a pergunta ao SearXNG, lê os resultados e o Qwen4 escreve a resposta com as fontes numeradas. Tem modos *Speed*, *Balanced* e *Quality* (este último faz várias pesquisas seguidas, tipo "Deep Research"), e focos: web, académico, YouTube, Reddit.
 

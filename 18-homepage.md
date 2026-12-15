@@ -1,9 +1,9 @@
 ---
-title: 17. Homepage
-nav_order: 18
+title: 18. Homepage
+nav_order: 19
 ---
 
-# 17. Homepage: a página inicial com tudo
+# 18. Homepage: a página inicial com tudo
 
 A [Homepage](https://gethomepage.dev) (`http://10.10.20.120:3000`) junta todos os serviços numa página, com o estado de cada contentor e widgets: o que está a passar no Jellyfin, a fila do Sonarr e do Radarr, fotos no Immich, CPU e temperatura do servidor.
 
@@ -21,7 +21,7 @@ A [Homepage](https://gethomepage.dev) (`http://10.10.20.120:3000`) junta todos o
 
 Todos os ficheiros estão em [`ferramentas/homepage`](https://github.com/DvdDuarte/homelab-ia-local/tree/main/ferramentas/homepage).
 
-## 17.1 Organização
+## 18.1 Organização
 
 | Separador | Grupos |
 |-----------|--------|
@@ -35,7 +35,7 @@ Os separadores definem-se com `tab:` em `layout` no `settings.yaml`, com um íco
 
 **Estilo** (`custom.css`): cores sólidas e neutras, cartões com borda fina e uma só cor de destaque. As cores estão em variáveis no topo do ficheiro (`--bg`, `--card`, `--accent`…). Para voltar ao estilo original, esvazia o ficheiro.
 
-## 17.2 Chaves das APIs
+## 18.2 Chaves das APIs
 
 Vão para o `.env` como `HOMEPAGE_VAR_<NOME>` e usam-se no YAML como `{{HOMEPAGE_VAR_<NOME>}}`:
 
@@ -50,12 +50,12 @@ Vão para o `.env` como `HOMEPAGE_VAR_<NOME>` e usam-se no YAML como `{{HOMEPAGE
 cd /opt/stack/homepage && docker-compose up -d
 ```
 
-## 17.3 Widgets que precisaram de correção
+## 18.3 Widgets que precisaram de correção
 
 - **Jellyfin:** o widget da Homepage ainda chama `/emby/...`, que o Jellyfin 12 já não aceita (*Unexpected end of JSON input*). Um nginx minúsculo, `jf-compat`, traduz `/emby/x` para `/x`, e o widget aponta para `url: http://jf-compat` ([configuração](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/homepage/jf-compat/default.conf)). Quando a Homepage corrigir isto, volta a `url: http://10.10.20.120:8096` e apaga o `jf-compat`.
 - **Beszel:** o widget entra como **superuser**, não como utilizador normal. Cria um com `docker exec beszel /beszel superuser upsert <email> <password> --dir /beszel_data`, usa em `systemId` o ID do sistema (está no URL do sistema no Beszel) e põe `version: 2`.
 - **Uptime Kuma:** o widget lê a página de estado `homelab` (`slug: homelab`).
 
-## 17.4 Painel da GPU
+## 18.4 Painel da GPU
 
 Os botões **LLM / ComfyUI / Desligar** do separador Início vêm do `gpu-control`, explicado no [capítulo 7](07-gpu.html).

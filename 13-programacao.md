@@ -1,9 +1,9 @@
 ---
-title: 12. Programar com o LLM
-nav_order: 13
+title: 13. Programar com o LLM
+nav_order: 14
 ---
 
-# 12. Programar com o LLM local
+# 13. Programar com o LLM local
 
 O `llama-server` fala a mesma API que a OpenAI, por isso qualquer extensão que aceite um "OpenAI compatible endpoint" funciona com ele, sem conta nem internet.
 
@@ -16,7 +16,7 @@ O `llama-server` fala a mesma API que a OpenAI, por isso qualquer extensão que 
 
 Todas precisam da VM do LLM ligada (`gpu-switch llm`).
 
-## 12.1 Chegar ao servidor
+## 13.1 Chegar ao servidor
 
 | Onde estás | URL da API |
 |------------|-----------|
@@ -29,7 +29,7 @@ Confirma que responde (tem de aparecer `qwen4`):
 curl.exe http://10.10.20.102:8080/v1/models
 ```
 
-## 12.2 Continue
+## 13.2 Continue
 
 1. Instala **Continue** no VS Code.
 2. Painel do Continue → engrenagem → **Open config** (`~/.continue/config.yaml`):
@@ -69,7 +69,7 @@ models:
 
 > O autocompletar com um modelo de 35B demora 1 a 2 s. Se incomodar, usa o do Tabby (12.4) ou só o chat e o `Ctrl+I`.
 
-## 12.3 Cline (modo agente)
+## 13.3 Cline (modo agente)
 
 1. Instala **Cline**.
 2. *API Provider*: **OpenAI Compatible**; Base URL `http://10.10.20.102:8080/v1`, API key `local`, Model ID `qwen4`.
@@ -79,7 +79,7 @@ Os agentes enviam prompts muito grandes. Com 32 mil *tokens* de contexto funcion
 
 No terminal: `aider --openai-api-base http://10.10.20.102:8080/v1 --openai-api-key local --model openai/qwen4`.
 
-## 12.4 Tabby
+## 13.4 Tabby
 
 Servidor de autocompletar e chat, que corre na VM do LLM (`http://10.10.20.102:8070`) e usa o Qwen4 que já lá está. O Qwen4 suporta *fill-in-the-middle* (completar código a meio de um ficheiro).
 
@@ -108,7 +108,7 @@ docker run -d --name tabby --gpus all --restart unless-stopped -p 8070:8080 \
 
 Primeiro uso: abre `http://10.10.20.102:8070`, cria a conta de administrador, copia o *token* e põe-no na extensão **Tabby** do VS Code (endpoint `http://10.10.20.102:8070`).
 
-## 12.5 Problemas
+## 13.5 Problemas
 
 | Sintoma | Causa e solução |
 |---------|-----------------|

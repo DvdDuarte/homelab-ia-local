@@ -1,9 +1,9 @@
 ---
-title: 21. Problemas e soluções
-nav_order: 22
+title: 22. Problemas e soluções
+nav_order: 23
 ---
 
-# 21. Problemas e soluções
+# 22. Problemas e soluções
 
 Problemas reais que aconteceram neste servidor, com a correção.
 
@@ -36,15 +36,16 @@ Problemas reais que aconteceram neste servidor, com a correção.
 
 | Sintoma | Causa | Correção |
 |---------|-------|----------|
-| Widget do Jellyfin na homepage: *Unexpected end of JSON input* | A homepage usa `/emby/...`, que o Jellyfin 12 já não aceita | `jf-compat` ([capítulo 17.3](17-homepage.html)) |
-| Widget do Beszel não entra | Precisa de um superuser e de `version: 2` | [Capítulo 17.3](17-homepage.html) |
+| Widget do Jellyfin na homepage: *Unexpected end of JSON input* | A homepage usa `/emby/...`, que o Jellyfin 12 já não aceita | `jf-compat` ([capítulo 18.3](18-homepage.html)) |
+| Widget do Beszel não entra | Precisa de um superuser e de `version: 2` | [Capítulo 18.3](18-homepage.html) |
 | Ghostfolio não arranca (erro TLS ao Postgres) | O Postgres local não tem TLS | `sslmode=disable` no `DATABASE_URL` |
 | Fooocus: erro do `libGL` | Várias versões do OpenCV instaladas | Só o `opencv-contrib-python-headless` ([capítulo 8.6](08-imagens.html)) |
 | Fooocus: "localhost is not accessible" | Versões recentes do FastAPI/Gradio | Fixar `fastapi`, `starlette` e `pydantic` ([capítulo 8.6](08-imagens.html)) |
-| Tabby reinicia sem parar (`libcuda.so.1`) | O Docker da VM não vê a GPU | `nvidia-container-toolkit` e `--gpus all` ([capítulo 12.4](12-programacao.html)) |
+| Tabby reinicia sem parar (`libcuda.so.1`) | O Docker da VM não vê a GPU | `nvidia-container-toolkit` e `--gpus all` ([capítulo 13.4](13-programacao.html)) |
 | Vane, AnythingLLM ou VS Code: erro de ligação | A GPU está no ComfyUI | `gpu-switch llm` |
+| Monica em baixo no Uptime Kuma (redireciona para `https://`) | `APP_ENV=production` força HTTPS | `APP_ENV=local` e `APP_DEBUG=false` ([capítulo 20.6](20-casa.html)) |
 | Uma definição do Open WebUI não muda com a variável de ambiente | As do *Admin Panel* têm prioridade | Muda-a no *Admin Panel* |
-| ai-toolkit: `CUDA out of memory` ou `Killed` | ComfyUI ligado, ou falta de swap | [Capítulo 9.6](09-lora.html) |
+| ai-toolkit: `CUDA out of memory` ou `Killed` | ComfyUI ligado, ou falta de swap | [Capítulo 10.6](10-lora.html) |
 
 ## Comandos úteis
 
