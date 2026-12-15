@@ -103,3 +103,31 @@ apt install zfs-auto-snapshot
 ```
 
 Uma pasta apagada por engano recupera-se a partir de `/tank/photos/.zfs/snapshot/<data>/`.
+
+## 5.6 Desligar o servidor em segurança
+
+Na consola do host (ou por SSH), usa sempre o script [`desligar-seguro`](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/host/desligar-seguro) em vez de carregar no botão ou tirar a ficha:
+
+```bash
+desligar-seguro        # desliga (pede confirmação)
+desligar-seguro -r     # reinicia
+desligar-seguro -t     # teste: mostra o que faria, sem parar nada
+```
+
+O que faz, por ordem:
+
+1. **Verifica o pool:** se houver um *scrub* ou *resilver* a decorrer, não desliga (usa `-f` para forçar).
+2. **Espera** que termine um backup em curso.
+3. **Desliga as VMs e os contentores** um a um, com até 3 minutos cada antes de forçar: primeiro as VMs da GPU, depois o contentor `media` (o que mais escreve no pool), o `dispatch` e, no fim, o PBS.
+4. **Grava** tudo o que está em memória (`sync` e `zpool sync`).
+5. **Estaciona os HDDs** (`hdparm -y`): as cabeças recolhem e os motores param antes de faltar a corrente.
+6. Desliga ou reinicia (`systemctl poweroff` / `reboot`).
+
+Instalar:
+
+```bash
+cp ferramentas/host/desligar-seguro /usr/local/bin/ && chmod 755 /usr/local/bin/desligar-seguro
+ln -sf /usr/local/bin/desligar-seguro /root/desligar-seguro.sh
+```
+
+Fica registado no *journal* (`journalctl -t desligar-seguro`). Para voltar a ligar, carrega no botão do PC: as VMs e contentores com `onboot 1` arrancam sozinhos.

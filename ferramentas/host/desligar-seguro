@@ -1,0 +1,84 @@
+#!/bin/bash
+# Desligar (ou reiniciar) o servidor em segurança, a pensar nos HDDs do pool ZFS.
+#
+#   desligar-seguro            pergunta e desliga
+#   desligar-seguro -r         pergunta e reinicia
+#   desligar-seguro -t         teste: mostra o que faria, sem parar nada
+#   desligar-seguro -y         não pergunta (para usar em scripts)
+#   desligar-seguro -f         continua mesmo com scrub/resilver a decorrer
+#
+# Passos: 1) confirma que o pool está saudável e sem scrub/resilver; 2) desliga as VMs e os
+# contentores pela ordem certa (quem usa o pool primeiro); 3) grava tudo no disco (sync);
+# 4) estaciona as cabeças dos HDDs (standby); 5) desliga ou reinicia.
+set -u
+POOL=tank
+TIMEOUT=180                     # segundos para cada VM/contentor desligar sozinho antes de forçar
+ACAO=poweroff; TESTE=0; SIM=0; FORCAR=0
+while getopts "rtyf" o; do case $o in
+  r) ACAO=reboot ;; t) TESTE=1 ;; y) SIM=1 ;; f) FORCAR=1 ;;
+  *) sed -n 4,9p "$0"; exit 1 ;;
+esac; done
+
+[ "$(id -u)" = 0 ] || { echo "Corre como root."; exit 1; }
+log() { echo "[$(date +%H:%M:%S)] $*"; logger -t desligar-seguro "$*"; }
+faz() { if [ $TESTE = 1 ]; then echo "    (teste) $*"; else "$@"; fi; }
+
+# --- 1. Estado do pool -------------------------------------------------------------
+log "Pool $POOL: $(zpool list -H -o health $POOL 2>/dev/null || echo 'não encontrado')"
+if zpool status $POOL 2>/dev/null | grep -qE "scrub in progress|resilver in progress"; then
+  echo "!! Há um scrub ou resilver a decorrer no $POOL:"
+  zpool status $POOL | grep -E "scan:|in progress|done" | sed 's/^/   /'
+  if [ $FORCAR = 1 ]; then
+    log "A continuar (-f). O scrub retoma no próximo arranque; um resilver também, mas o pool fica mais tempo vulnerável."
+  else
+    echo "   Espera que termine (zpool status $POOL) ou usa -f. Nada foi parado."; exit 2
+  fi
+fi
+zpool status -x $POOL | grep -q "is healthy" || { echo "!! O pool não está saudável:"; zpool status -x $POOL | sed 's/^/   /'; }
+
+# --- Confirmação ---------------------------------------------------------------------
+LIGADOS=$( { qm list | awk 'NR>1 && $3=="running"{print "VM "$1" "$2}'; pct list | awk 'NR>1 && $2=="running"{print "CT "$1" "$NF}'; } )
+echo; echo "Vai $( [ $ACAO = reboot ] && echo REINICIAR || echo DESLIGAR ) o servidor. Ligados agora:"
+echo "${LIGADOS:-   (nenhum)}" | sed 's/^/   /'
+if [ $TESTE = 0 ] && [ $SIM = 0 ]; then
+  read -r -p "Continuar? [s/N] " r; [[ "$r" =~ ^[sS] ]] || { echo "Cancelado."; exit 0; }
+fi
+
+# --- 2. Desligar VMs e contentores ----------------------------------------------------
+# Ordem: VMs da GPU, depois o contentor dos serviços (escreve no pool), o dispatch e por fim o PBS
+# (pode estar a fazer um backup para o pool; espera que acabe).
+desligar() {   # tipo(qm|pct) id
+  local t=$1 id=$2
+  $t status $id 2>/dev/null | grep -q running || return 0
+  log "A desligar $t $id ($($t config $id | awk '/^(name|hostname):/{print $2}'))..."
+  if [ $TESTE = 1 ]; then echo "    (teste) $t shutdown $id --timeout $TIMEOUT"; return; fi
+  $t shutdown $id --timeout $TIMEOUT 2>/dev/null || { log "  $t $id não desligou em ${TIMEOUT}s: a forçar"; $t stop $id; }
+}
+if pgrep -f "vzdump" >/dev/null; then
+  log "Há um backup (vzdump) a decorrer: à espera que termine (até 30 min)..."
+  [ $TESTE = 1 ] || for i in $(seq 1 180); do pgrep -f vzdump >/dev/null || break; sleep 10; done
+fi
+for id in 100 101; do desligar qm $id; done
+for id in $(qm list | awk 'NR>1 && $3=="running" && $1!=100 && $1!=101{print $1}'); do desligar qm $id; done   # outras VMs
+for id in 120 102; do desligar pct $id; done
+for id in $(pct list | awk 'NR>1 && $2=="running" && $1!=130 && $1!=120 && $1!=102{print $1}'); do desligar pct $id; done
+desligar pct 130
+
+# --- 3. Gravar tudo -------------------------------------------------------------------
+log "A gravar dados pendentes (sync)..."
+faz sync; faz zpool sync $POOL
+
+# --- 4. Estacionar os HDDs -------------------------------------------------------------
+DISCOS=$(zpool status -P $POOL | grep -o '/dev/disk/by-id/[^ ]*' | sed 's/-part[0-9]*$//' | xargs -r readlink -f | sort -u)
+for d in $DISCOS; do
+  if [ "$(cat /sys/block/$(basename $d)/queue/rotational 2>/dev/null)" = 1 ]; then
+    log "A estacionar $d ($(lsblk -dno MODEL $d | xargs))"
+    faz hdparm -y $d >/dev/null
+  fi
+done
+
+# --- 5. Desligar -----------------------------------------------------------------------
+if [ $TESTE = 1 ]; then log "Teste terminado: nada foi parado."; exit 0; fi
+log "A executar: systemctl $ACAO"
+sleep 2
+systemctl $ACAO
