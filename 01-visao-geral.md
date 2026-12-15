@@ -42,7 +42,7 @@ Um só PC com Proxmox faz três coisas:
 | Host Proxmox | `192.168.1.245` (Wi-Fi), `10.10.20.100` | Interface web `:8006`, scripts da GPU e do Wi-Fi | [2](02-proxmox.html), [3](03-rede.html) |
 | VM 100 `comfyui` | `10.10.20.101` | ComfyUI `:8188`, Fooocus `:7865` | [8](08-imagens.html) |
 | VM 101 `llm-coder` | `10.10.20.102` | llama-server `:8080`, Open WebUI `:3000`, Tabby `:8070` | [11](11-llm.html) |
-| CT 120 `media` | `10.10.20.120` | Todos os serviços em Docker (lista no [capítulo 15](15-contentor-servicos.html)) | 14 a 20 |
+| CT 120 `media` | `10.10.20.120` | Todos os serviços em Docker (lista no [capítulo 15](15-contentor-servicos.html)) | 15 a 21 |
 | CT 130 `pbs` | `10.10.20.130` | Proxmox Backup Server `:8007` | [6](06-backups.html) |
 | CT 102 `dispatch` | `10.10.20.110` | Outro projeto, documentado à parte | — |
 

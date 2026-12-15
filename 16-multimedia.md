@@ -1,6 +1,7 @@
 ---
 title: 16. Filmes e séries
 nav_order: 17
+has_children: true
 ---
 
 # 16. Filmes e séries: Jellyfin e a "arr suite"
@@ -26,6 +27,8 @@ Todos no contentor `media`: os primeiros em [`/opt/stack/media`](https://github.
 Os pedidos fazem-se no **Seerr** (`http://10.10.20.120:5055`), não no Jellyfin nem no Sonarr/Radarr. Entras com a conta do Jellyfin, procuras o título e carregas em **Pedir**. O resto é automático: o Seerr passa o pedido ao Radarr (filmes) ou ao Sonarr (séries), que o procuram pelo Prowlarr e o mandam descarregar no qBittorrent; no fim o ficheiro vai para a biblioteca, o Bazarr junta as legendas e o filme aparece no Jellyfin.
 
 O Jellyfin só **mostra** o que já está na biblioteca. O Sonarr e o Radarr também aceitam pedidos diretos (*Add New*), mas o Seerr é mais simples e é o que as outras pessoas da casa devem usar.
+
+Guia completo, passo a passo: [Pedir filmes e séries](16-pedir-filmes.html).
 
 ## 16.1 Como as peças encaixam
 
@@ -58,7 +61,8 @@ cd /opt/stack/media && docker-compose up -d
 
 1. Abre `http://10.10.20.120:8096` e faz o assistente (Português, utilizador admin).
 2. Bibliotecas: **Filmes** → `/data/media/movies`, **Séries** → `/data/media/tv`, **Música** → `/data/media/music`.
-3. **Painel → Reprodução → Transcodificação:** *Intel QuickSync (QSV)*, dispositivo `/dev/dri/renderD128`, descodificação para H264, HEVC e VP9, e *tone mapping*.
+3. **Painel → Geral → Nome do servidor:** `Homelab` (sem isto aparece o código do contentor, por exemplo `69009a262763`).
+4. **Painel → Reprodução → Transcodificação:** *Intel QuickSync (QSV)*, dispositivo `/dev/dri/renderD128`, descodificação para H264, HEVC e VP9, e *tone mapping*.
 
 Confirma que vê a GPU Intel:
 
