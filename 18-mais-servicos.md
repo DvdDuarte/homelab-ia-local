@@ -59,5 +59,5 @@ Não arranca sozinho com a VM (`systemctl start fooocus`), para não disputar a 
 
 ## 18.6 Em espera
 
-- **Netbox** (~1,5 GB RAM) e **Tabby** (precisa da GPU, como o LLM): com a VM do LLM ligada sobram ~3 GB no host. Ficam para quando houver mais RAM.
+- **Netbox** e **Tabby**: instalados depois, no capítulo 19.
 - **LocalAI** e "Deep Research": já cobertos pelo llama-server + Kokoro + ComfyUI, e pelo modo *Quality* do Vane.

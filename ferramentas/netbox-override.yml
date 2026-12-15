@@ -1,0 +1,11 @@
+services:
+  netbox:
+    ports:
+      - "8088:8080"
+    healthcheck:
+      start_period: 300s
+    environment:
+      SKIP_SUPERUSER: "false"
+      SUPERUSER_NAME: "admin"
+      SUPERUSER_EMAIL: "admin@homelab.local"
+      SUPERUSER_PASSWORD: "<gerada; ver credenciais-servicos.txt>"

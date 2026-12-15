@@ -1,0 +1,18 @@
+[Unit]
+Description=Porta dos widgets do telemóvel (Wi-Fi 192.168.1.245:8099 -> painel GPU, só com chave)
+
+[Socket]
+ListenStream=192.168.1.245:8099
+FreeBind=true
+
+[Install]
+WantedBy=sockets.target
+[Unit]
+Description=Reencaminhar os widgets do telemóvel para o painel GPU (porta 8098, exige chave)
+Requires=homelab-widgets.socket
+After=homelab-widgets.socket
+
+[Service]
+ExecStart=/lib/systemd/systemd-socket-proxyd 10.10.20.120:8098
+DynamicUser=yes
+PrivateTmp=yes

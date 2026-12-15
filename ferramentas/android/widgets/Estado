@@ -1,0 +1,2 @@
+#!/data/data/com.termux/files/usr/bin/bash
+bash "$HOME/.homelab/estado.sh" && termux-toast -s "Estado atualizado (ver notificação)"

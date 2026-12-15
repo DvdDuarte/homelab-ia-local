@@ -1,0 +1,5 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atualiza a notificação a cada 15 min (o mínimo do Android), mesmo depois de reiniciar o telemóvel.
+termux-job-scheduler --job-id 4200 --period-ms 900000 --persisted true --network any \
+  --script "$HOME/.homelab/estado.sh" >/dev/null
+bash "$HOME/.homelab/estado.sh"; termux-toast -s "Monitorização ligada (a cada 15 min)"

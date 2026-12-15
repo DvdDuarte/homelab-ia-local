@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/bash
+. "$HOME/.homelab/comum.sh"
+tunel || { aviso "Sem ligação ao servidor"; exit 1; }
+R=$(curl -s -m 10 -o /dev/null -w "%{http_code}" -X POST "$PAINEL/api/switch/comfyui")
+case $R in
+  202) aviso "A dar a GPU ao ComfyUI (~1 min)" ;;
+  409) aviso "Já há uma troca em curso" ;;
+  *)   aviso "Erro no painel ($R)" ;;
+esac
+sleep 3; bash "$HOME/.homelab/estado.sh"

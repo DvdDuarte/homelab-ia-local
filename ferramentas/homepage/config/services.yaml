@@ -160,6 +160,11 @@
         siteMonitor: http://10.10.20.110:8090
 
 - Ferramentas:
+    - NetBox:
+        icon: netbox.png
+        href: http://10.10.20.120:8088
+        description: Documentação da rede (VLANs, IPs, equipamentos)
+        siteMonitor: http://10.10.20.120:8088/login/
     - Stirling-PDF:
         icon: stirling-pdf.png
         href: http://10.10.20.120:8086
@@ -179,6 +184,10 @@
         container: cyberchef
 
 - IA extra:
+    - Tabby:
+        icon: mdi-code-braces-box
+        href: http://10.10.20.102:8070
+        description: Autocompletar código no VS Code com o Qwen4 (VM do LLM)
     - AnythingLLM:
         icon: anything-llm.png
         href: http://10.10.20.120:3003

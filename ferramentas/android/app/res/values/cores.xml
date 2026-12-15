@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fundo">#F216181B</color>
+    <color name="linha">#24272C</color>
+    <color name="texto">#E6E6E6</color>
+    <color name="suave">#8B9096</color>
+    <color name="ok">#3FB950</color>
+    <color name="aviso">#D29922</color>
+    <color name="erro">#F85149</color>
+    <color name="acento">#4C8DFF</color>
+</resources>

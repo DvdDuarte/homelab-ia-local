@@ -3,7 +3,7 @@
 Fala com a API do Proxmox com um token que só pode ligar/desligar as VMs 100 e 101.
 Variáveis: PVE_URL, PVE_NODE, PVE_TOKEN_ID, PVE_TOKEN_SECRET.
 """
-import json, os, ssl, threading, time, urllib.request
+import hmac, json, os, ssl, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PVE = os.environ.get("PVE_URL", "https://10.10.20.100:8006").rstrip("/")
@@ -22,16 +22,34 @@ def api(method, path):
 def status(vmid):
     return api("GET", "/nodes/%s/qemu/%d/status/current" % (NODE, vmid))["status"]
 
+def tentar(f, vezes=3):
+    """O host pode estar lento a responder; repete antes de desistir."""
+    for n in range(vezes):
+        try:
+            return f()
+        except Exception:
+            if n == vezes - 1: raise
+            time.sleep(3)
+
+def ram_livre_mb():
+    return api("GET", "/nodes/%s/status" % NODE)["memory"]["available"] // 2**20
+
 def switch(target):
     try:
         for name, vmid in VMS.items():
-            if name != target and status(vmid) == "running":
+            if name != target and tentar(lambda: status(vmid)) == "running":
                 busy["msg"] = "A desligar %s..." % name
-                api("POST", "/nodes/%s/qemu/%d/status/shutdown?timeout=120&forceStop=1" % (NODE, vmid))
+                tentar(lambda: api("POST", "/nodes/%s/qemu/%d/status/shutdown?timeout=120&forceStop=1" % (NODE, vmid)))
                 for _ in range(80):
-                    if status(vmid) == "stopped": break
+                    if tentar(lambda: status(vmid)) == "stopped": break
                     time.sleep(2)
         if target != "off" and status(VMS[target]) != "running":
+            # Não ligar a VM se o host não tiver RAM para ela: da última vez o servidor ficou sem resposta.
+            precisa = api("GET", "/nodes/%s/qemu/%d/status/current" % (NODE, VMS[target]))["maxmem"] // 2**20 + 1536
+            livre = ram_livre_mb()
+            if livre < precisa:
+                busy["msg"] = "Erro: RAM insuficiente para %s (precisa de %d MB, há %d MB livres)" % (target, precisa, livre)
+                return
             busy["msg"] = "A ligar %s..." % target
             api("POST", "/nodes/%s/qemu/%d/status/start" % (NODE, VMS[target]))
         busy["msg"] = ""
@@ -54,6 +72,54 @@ def state():
     out = {"gpu": on[0] if on else "nenhuma", "comfyui": s["comfyui"], "llm": s["llm"], "busy": busy["msg"]}
     for n in VMS:
         out[n + "_ready"] = s[n] == "running" and ready(n)
+    return out
+
+BESZEL = "http://10.10.20.120:8090"
+KUMA = "http://10.10.20.120:3002"
+# Monitores que dependem de uma VM de GPU: estarem em baixo com a VM desligada é normal.
+OPCIONAIS = {"Chat (Open WebUI)": "llm", "ComfyUI": "comfyui", "Fooocus": "comfyui"}
+
+def getjson(url, data=None, headers=None):
+    req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
+                                 headers=dict({"Content-Type": "application/json"}, **(headers or {})))
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.load(r)
+
+def resumo():
+    """Resumo compacto para a notificação do telemóvel: host (Beszel), serviços (Uptime Kuma) e GPU."""
+    out = {}
+    try:
+        tok = getjson(BESZEL + "/api/collections/_superusers/auth-with-password",
+                      {"identity": os.environ.get("BESZEL_USER", "admin@homelab.local"),
+                       "password": os.environ.get("HOMEPAGE_VAR_BESZEL_PW", "")})["token"]
+        sysid = os.environ.get("BESZEL_SYSTEM", "jj7d6yz8kz3nduf")
+        i = getjson(BESZEL + "/api/collections/systems/records/" + sysid, headers={"Authorization": tok})["info"]
+        out.update(cpu=round(i.get("cpu", 0)), ram=round(i.get("mp", 0)), disco=round(i.get("dp", 0)),
+                   temp=i.get("dt"), uptime_h=round(i.get("u", 0) / 3600))
+    except Exception as e:
+        out["erro_host"] = str(e)
+    try:
+        s = state()
+        out.update(gpu=s["gpu"], llm_pronto=s["llm_ready"], comfyui_pronto=s["comfyui_ready"], ocupado=s["busy"])
+    except Exception as e:
+        s = {}
+        out["erro_gpu"] = str(e)
+    try:
+        page = getjson(KUMA + "/api/status-page/homelab")
+        beats = getjson(KUMA + "/api/status-page/heartbeat/homelab")["heartbeatList"]
+        total, abaixo = 0, []
+        for g in page["publicGroupList"]:
+            for m in g["monitorList"]:
+                vm = OPCIONAIS.get(m["name"])
+                if vm and s.get(vm) != "running":
+                    continue
+                total += 1
+                hb = beats.get(str(m["id"])) or []
+                if hb and hb[-1]["status"] != 1:
+                    abaixo.append(m["name"])
+        out.update(servicos=total, em_baixo=abaixo)
+    except Exception as e:
+        out["erro_kuma"] = str(e)
     return out
 
 PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
@@ -146,6 +212,8 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/api/status"):
             try: self.send(200, json.dumps(state()))
             except Exception as e: self.send(502, json.dumps({"gpu": "erro", "busy": str(e)}))
+        elif self.path.startswith("/api/resumo"):
+            self.send(200, json.dumps(resumo(), ensure_ascii=False))
         elif self.path.startswith("/links"):
             self.send(200, LINKS_PAGE, "text/html")
         else: self.send(200, PAGE.replace("{comfyui}", LINKS["comfyui"]).replace("{llm}", LINKS["llm"]), "text/html")
@@ -160,4 +228,23 @@ class H(BaseHTTPRequestHandler):
         self.send(202, json.dumps({"ok": True}))
     def log_message(self, *a): pass
 
+class Telemovel(H):
+    """Porta 8098: a mesma API, mas só com a chave. O host reencaminha para aqui a porta 8099
+    do IP Wi-Fi (192.168.1.245), para os widgets do telemóvel funcionarem em casa sem túnel."""
+    def autorizado(self):
+        chave = os.environ.get("PHONE_TOKEN", "")
+        if chave and hmac.compare_digest(self.headers.get("X-Homelab-Token", ""), chave):
+            return True
+        self.send(401, json.dumps({"erro": "chave em falta ou errada"}))
+        return False
+    def do_GET(self):
+        if self.path.startswith(("/api/status", "/api/resumo")) and self.autorizado():
+            H.do_GET(self)
+        elif not self.path.startswith(("/api/status", "/api/resumo")):
+            self.send(404, "{}")
+    def do_POST(self):
+        if self.autorizado():
+            H.do_POST(self)
+
+threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8098), Telemovel).serve_forever, daemon=True).start()
 ThreadingHTTPServer(("0.0.0.0", 8099), H).serve_forever()

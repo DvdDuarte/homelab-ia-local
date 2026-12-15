@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@drawable/fundo" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/ponto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="@color/suave" android:textSize="12sp" />
+        <TextView android:id="@+id/titulo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Homelab" android:textColor="@color/texto" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/texto" android:textSize="13sp" />
+    </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:text="CPU" android:textColor="@color/suave" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/barra_cpu" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="8dp" android:max="100" android:progressDrawable="@drawable/barra" />
+            <TextView android:id="@+id/valor_cpu" android:layout_width="44dp" android:layout_height="wrap_content" android:gravity="end" android:text="–" android:textColor="@color/texto" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:text="RAM" android:textColor="@color/suave" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/barra_ram" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="8dp" android:max="100" android:progressDrawable="@drawable/barra" />
+            <TextView android:id="@+id/valor_ram" android:layout_width="44dp" android:layout_height="wrap_content" android:gravity="end" android:text="–" android:textColor="@color/texto" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:text="Disco" android:textColor="@color/suave" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/barra_disco" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="8dp" android:max="100" android:progressDrawable="@drawable/barra" />
+            <TextView android:id="@+id/valor_disco" android:layout_width="44dp" android:layout_height="wrap_content" android:gravity="end" android:text="–" android:textColor="@color/texto" android:textSize="12sp" />
+        </LinearLayout>
+    <TextView android:id="@+id/rodape" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Toca para atualizar" android:textColor="@color/suave" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>

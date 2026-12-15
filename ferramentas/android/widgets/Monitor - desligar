@@ -1,0 +1,3 @@
+#!/data/data/com.termux/files/usr/bin/bash
+termux-job-scheduler --cancel --job-id 4200 >/dev/null; termux-notification-remove homelab
+termux-toast -s "Monitorização desligada"
