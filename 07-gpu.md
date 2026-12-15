@@ -35,7 +35,7 @@ Uma pequena app Python ([`ferramentas/gpu-control/app.py`](https://github.com/Dv
 
 | Porta | Para quê |
 |-------|----------|
-| `8099` | Página com botões, `/api/status`, `/api/switch/{llm,comfyui,off}`, `/api/resumo` e `/links` (página de links para quem entra por túnel) |
+| `8099` | Página com botões, `/api/status`, `/api/switch/{llm,comfyui,off}`, `/api/resumo`, `/links` (página de links para quem entra por túnel) e `/servicos` (ligar e desligar serviços, [capítulo 18.5](18-homepage.html)) |
 | `8098` | A mesma API, mas só com o cabeçalho `X-Homelab-Token`: usada pelos widgets do telemóvel |
 
 Usa um token do Proxmox que **só pode ligar e desligar as VMs 100 e 101** e ler o estado do host:

@@ -59,3 +59,8 @@ layout:
     icon: mdi-toolbox
     style: row
     columns: 3
+  Ligar e desligar:
+    tab: Controlo
+    icon: mdi-power
+    style: row
+    columns: 1

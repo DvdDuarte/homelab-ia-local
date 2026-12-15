@@ -59,3 +59,18 @@ cd /opt/stack/homepage && docker-compose up -d
 ## 18.4 Painel da GPU
 
 Os botões **LLM / ComfyUI / Desligar** do separador Início vêm do `gpu-control`, explicado no [capítulo 7](07-gpu.html).
+
+## 18.5 Ligar e desligar serviços (separador Controlo)
+
+O separador **Controlo** mostra todos os serviços do contentor `media`, agrupados como na homepage, com um ponto de estado (verde a correr, cinzento parado, amarelo incompleto) e um botão **Ligar** ou **Desligar**. Desligar pede confirmação.
+
+- Um "serviço" pode ser vários contentores: por exemplo o Immich (servidor, ML, Postgres e Redis) ou o NetBox (5 contentores). Ligam-se pela ordem certa (bases de dados primeiro) e desligam-se ao contrário.
+- Um serviço desligado **fica desligado** mesmo depois de reiniciar o servidor, até o voltares a ligar. O Uptime Kuma mostra-o em baixo.
+- Desligar o que não usas liberta RAM no host, útil antes de ligar uma VM da GPU ([capítulo 7.3](07-gpu.html)).
+- A homepage e o painel da GPU não aparecem na lista, para não se desligarem a si próprios. As VMs da GPU continuam nos botões do separador Início.
+
+Como funciona: a página é a `/servicos` do painel `gpu-control` (porta 8099), embutida na homepage com o widget `iframe`. O painel tem acesso ao socket do Docker (`/var/run/docker.sock` no compose) e só mexe nos contentores da lista `SERVICOS` do [`app.py`](https://github.com/DvdDuarte/homelab-ia-local/blob/main/ferramentas/gpu-control/app.py). Quando juntares um serviço novo ao servidor, acrescenta-o a essa lista.
+
+> Qualquer pessoa na rede de casa que abra a homepage pode ligar e desligar serviços, tal como já podia trocar a GPU. Não exponhas a porta 8099 à internet.
+
+A altura da página na homepage está no `custom.css` (`.servicos-iframe`).

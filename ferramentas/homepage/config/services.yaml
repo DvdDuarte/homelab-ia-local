@@ -260,3 +260,15 @@
         description: Converter a biblioteca para HEVC (GPU Intel)
         server: local
         container: tdarr
+
+- Ligar e desligar:
+    - Serviços do servidor:
+        icon: mdi-power
+        description: Liga ou desliga cada serviço (as VMs da GPU estão nos botões do separador Início)
+        widget:
+          type: iframe
+          name: servicos
+          src: http://10.10.20.120:8099/servicos
+          allowScrolling: yes
+          loadingStrategy: eager
+          classes: rounded-sm w-full servicos-iframe

@@ -46,3 +46,6 @@ body, #page_wrapper { background: var(--bg) !important; }
 
 #information-widgets { border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
 .bookmark-text, .bookmark { background: var(--card) !important; border-radius: 6px !important; }
+
+/* Página de ligar e desligar serviços (separador Controlo) */
+.servicos-iframe { height: 860px !important; min-height: 860px; width: 100%; border: 0; }

@@ -40,7 +40,7 @@ Um capítulo por tema. Começa pela visão geral; depois vai direto ao tema que 
 | 15 | [Contentor dos serviços](15-contentor-servicos.html) | Como estão organizados, portas, memória, atualizar |
 | 16 | [Filmes e séries](16-multimedia.html) | Jellyfin, Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, Seerr, Tdarr |
 | 17 | [Fotos](17-fotos.html) | Immich |
-| 18 | [Homepage](18-homepage.html) | A página inicial com tudo |
+| 18 | [Homepage](18-homepage.html) | A página inicial com tudo, e botões para ligar e desligar serviços |
 | 19 | [Monitorização](19-monitorizacao.html) | Beszel, Scrutiny, Uptime Kuma |
 | 20 | [Casa, carro e hobbies](20-casa.html) | HomeBox, InvenTree, Spoolman, LubeLogger, Ghostfolio, Monica |
 | 21 | [Ferramentas](21-ferramentas.html) | IT-Tools, CyberChef, Stirling-PDF, NetBox |

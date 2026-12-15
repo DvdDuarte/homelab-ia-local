@@ -23,5 +23,7 @@ services:
     build: ../gpu-control
     container_name: gpu-control
     restart: unless-stopped
-    ports: ["8099:8099"]
+    ports: ["8099:8099", "8098:8098"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # ligar e desligar os serviços (página /servicos)
     env_file: .env

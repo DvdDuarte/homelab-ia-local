@@ -3,7 +3,7 @@
 Fala com a API do Proxmox com um token que só pode ligar/desligar as VMs 100 e 101.
 Variáveis: PVE_URL, PVE_NODE, PVE_TOKEN_ID, PVE_TOKEN_SECRET.
 """
-import hmac, json, os, ssl, threading, time, urllib.request
+import hmac, http.client, json, os, socket, ssl, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PVE = os.environ.get("PVE_URL", "https://10.10.20.100:8006").rstrip("/")
@@ -203,6 +203,118 @@ a:hover{border-color:#3a3f46}small{color:#8b9099;font-size:12px}</style>
 <h1>Homelab</h1>%s""" % "".join(
     "<a href='http://localhost:%d'>%s<small>localhost:%d</small></a>" % (p, n, p) for p, n in TUNNEL_LINKS)
 
+
+# ---------------------------------------------------------------------------
+# Ligar e desligar serviços Docker do contentor "media" (página /servicos, embutida na homepage).
+# Precisa do socket do Docker montado em /var/run/docker.sock. Só mexe nos contentores desta lista;
+# a homepage e este painel não aparecem, para não se desligarem a si próprios.
+# Em cada serviço, os contentores estão pela ordem de arranque (bases de dados primeiro);
+# para desligar usa-se a ordem inversa.
+SERVICOS = [
+    ("Media", [("Jellyfin", ["jellyfin"]),
+               ("Immich", ["immich_postgres", "immich_redis", "immich_machine_learning", "immich_server"]),
+               ("Seerr", ["seerr"]), ("Sonarr", ["sonarr"]), ("Radarr", ["radarr"]),
+               ("Prowlarr", ["flaresolverr", "prowlarr"]), ("Bazarr", ["bazarr"]),
+               ("qBittorrent", ["qbittorrent"]), ("Tdarr", ["tdarr"])]),
+    ("IA", [("SearXNG", ["searxng-valkey", "searxng"]), ("Vane", ["vane"]), ("AnythingLLM", ["anythingllm"]),
+            ("Kokoro", ["kokoro"]), ("Whisper", ["speaches"])]),
+    ("Sistema", [("Beszel", ["beszel"]), ("Scrutiny", ["scrutiny-influx", "scrutiny"]),
+                 ("Uptime Kuma", ["uptime-kuma"])]),
+    ("Casa", [("InvenTree", ["inventree-db", "inventree-cache", "inventree-server", "inventree-worker", "inventree-proxy"]),
+              ("Ghostfolio", ["ghostfolio-db", "ghostfolio-redis", "ghostfolio"]),
+              ("Monica", ["monica-db", "monica"]), ("HomeBox", ["homebox"]),
+              ("Spoolman", ["spoolman"]), ("LubeLogger", ["lubelogger"])]),
+    ("Ferramentas", [("NetBox", ["netbox-postgres-1", "netbox-redis-1", "netbox-redis-cache-1",
+                                 "netbox-netbox-1", "netbox-netbox-worker-1"]),
+                     ("Stirling-PDF", ["stirling-pdf"]), ("IT-Tools", ["it-tools"]), ("CyberChef", ["cyberchef"])]),
+]
+SERV = {n.lower().replace(" ", "-"): (n, cs) for _, lst in SERVICOS for n, cs in lst}
+ocupado = {}   # slug -> "A ligar..." / "A desligar..." / "Erro: ..."
+
+class _DockerConn(http.client.HTTPConnection):
+    def __init__(self): super().__init__("docker", timeout=120)
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(120); self.sock.connect("/var/run/docker.sock")
+
+def docker(method, path):
+    c = _DockerConn(); c.request(method, path); r = c.getresponse(); b = r.read(); c.close()
+    if r.status >= 400 and r.status != 304:
+        raise RuntimeError("Docker %s %s: %s" % (method, path, b[:200].decode(errors="replace")))
+    return json.loads(b) if b.strip().startswith((b"[", b"{")) else None
+
+def servicos_estado():
+    try:
+        estados = {c["Names"][0].lstrip("/"): c["State"] for c in docker("GET", "/containers/json?all=1")}
+    except Exception as e:
+        return {"erro": str(e), "grupos": []}
+    grupos = []
+    for g, lst in SERVICOS:
+        itens = []
+        for n, cs in lst:
+            slug = n.lower().replace(" ", "-")
+            a_correr = sum(estados.get(c) == "running" for c in cs)
+            if not any(c in estados for c in cs): e = "ausente"
+            elif a_correr == len(cs): e = "ligado"
+            elif a_correr == 0: e = "desligado"
+            else: e = "parcial"
+            itens.append({"id": slug, "nome": n, "estado": e, "ocupado": ocupado.get(slug, "")})
+        grupos.append({"grupo": g, "servicos": itens})
+    return {"grupos": grupos}
+
+def servico_acao(slug, acao):
+    n, cs = SERV[slug]
+    try:
+        if acao == "ligar":
+            for c in cs: docker("POST", "/containers/%s/start" % c)
+        else:
+            for c in reversed(cs): docker("POST", "/containers/%s/stop?t=30" % c)
+        ocupado.pop(slug, None)
+    except Exception as e:
+        ocupado[slug] = "Erro: %s" % e
+
+SERV_PAGE = """<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Serviços</title>
+<style>
+:root{--bg:#0e0f11;--card:#16181b;--line:#24272c;--line2:#3a3f46;--text:#e4e4e7;--muted:#8b9099;--ok:#4ade80;--off:#6b7280;--warn:#fbbf24;--err:#f87171}
+body{margin:0;background:transparent;color:var(--text);font:14px/1.35 ui-sans-serif,system-ui,sans-serif}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;padding:4px 2px}
+h2{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
+.s{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.d{width:8px;height:8px;border-radius:50%;flex:none;background:var(--off)}
+.ligado .d{background:var(--ok)}.parcial .d{background:var(--warn)}.ausente .d{background:var(--err)}
+.n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n small{display:block;color:var(--muted);font-size:11px}
+button{background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+button:hover{border-color:var(--text)}button:disabled{opacity:.4;cursor:default}
+#e{color:var(--err);font-size:12px}
+</style>
+<div id=e></div><div class=g id=g></div>
+<script>
+const T={ligado:"a correr",desligado:"parado",parcial:"incompleto",ausente:"não instalado"};
+async function carregar(){
+  try{
+    const r=await (await fetch("api/servicos")).json();
+    document.getElementById("e").textContent=r.erro||"";
+    let h="";
+    for(const g of r.grupos){
+      h+="<h2>"+g.grupo+"</h2>";
+      for(const s of g.servicos){
+        const liga=s.estado!=="ligado", ac=liga?"ligar":"desligar";
+        const sub=s.ocupado||T[s.estado];
+        h+=`<div class="s ${s.estado}"><span class=d></span><span class=n>${s.nome}<small>${sub}</small></span>`+
+           `<button ${s.ocupado&&!s.ocupado.startsWith("Erro")||s.estado==="ausente"?"disabled":""} onclick="acao('${s.id}','${ac}',this)">${liga?"Ligar":"Desligar"}</button></div>`;
+      }
+    }
+    document.getElementById("g").innerHTML=h;
+  }catch(x){document.getElementById("e").textContent="Sem ligação ao painel."}
+}
+async function acao(id,ac,b){
+  if(ac==="desligar"&&!confirm("Desligar "+b.parentNode.querySelector(".n").firstChild.textContent+"?"))return;
+  b.disabled=true;await fetch("api/servicos/"+id+"/"+ac,{method:"POST"});carregar();
+}
+carregar();setInterval(carregar,4000);
+</script>"""
+
 class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json"):
         b = body.encode(); self.send_response(code)
@@ -216,8 +328,22 @@ class H(BaseHTTPRequestHandler):
             self.send(200, json.dumps(resumo(), ensure_ascii=False))
         elif self.path.startswith("/links"):
             self.send(200, LINKS_PAGE, "text/html")
+        elif self.path.startswith("/api/servicos"):
+            self.send(200, json.dumps(servicos_estado(), ensure_ascii=False))
+        elif self.path.startswith("/servicos"):
+            self.send(200, SERV_PAGE, "text/html")
         else: self.send(200, PAGE.replace("{comfyui}", LINKS["comfyui"]).replace("{llm}", LINKS["llm"]), "text/html")
     def do_POST(self):
+        if self.path.startswith("/api/servicos/"):
+            partes = self.path.split("/")          # ["", "api", "servicos", slug, acao]
+            if len(partes) != 5 or partes[3] not in SERV or partes[4] not in ("ligar", "desligar"):
+                return self.send(404, "{}")
+            slug, acao = partes[3], partes[4]
+            if ocupado.get(slug, "").startswith("A "):
+                return self.send(409, json.dumps({"ocupado": ocupado[slug]}))
+            ocupado[slug] = "A ligar..." if acao == "ligar" else "A desligar..."
+            threading.Thread(target=servico_acao, args=(slug, acao), daemon=True).start()
+            return self.send(202, json.dumps({"ok": True}))
         t = self.path.rsplit("/", 1)[-1]
         if not self.path.startswith("/api/switch/") or t not in ("comfyui", "llm", "off"):
             return self.send(404, "{}")
